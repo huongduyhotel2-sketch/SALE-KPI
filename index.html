@@ -191,10 +191,7 @@
     .container { max-width: 1400px; margin: 18px auto; padding: 0 16px 40px; }
 
     /* Auth Centered Layout (Demo panel removed for Go-Live) */
-    .auth-grid {
-      max-width: 520px;
-      margin: 28px auto 0;
-    }
+    .auth-grid { max-width: 520px; margin: 28px auto 0; }
 
     .card {
       background: var(--surface); border-radius: var(--radius);
@@ -1046,6 +1043,9 @@
               <div id="restoreFeedback" style="margin-top:4px;"></div>
             </div>
           </div>
+          <div style="margin-top:16px;padding:10px 14px;background:var(--warning-bg);border:1px solid #fde68a;border-radius:8px;font-size:12px;color:#92400e;">
+            <strong>Admin Tip:</strong> Perform a backup weekly or before deleting/modifying major categories. Store your <code>.json</code> files in a dedicated local folder or external drive.
+          </div>
         </div>
       </div>
     </section>
@@ -1209,7 +1209,7 @@
   </div>
 
   <script>
-    // ==================== SUPABASE CONFIG (PASTE YOUR 2 KEYS HERE) ====================
+    // ==================== SUPABASE CONFIG ====================
     const SUPABASE_URL = "https://qwavgpwxxghupwofhydy.supabase.co";
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rog0myJ2rlj0h6msfYIC0A_2q_3KTUB";
 
@@ -1277,6 +1277,7 @@
     let compressedM2Monthly = [];
     let customerVault = [];
     let crossSellRecords = [];
+    let historicalActiveSaByTeam = {};
 
     let currentUser = null;
     let activeDashTab = "sup_perf";
@@ -1288,6 +1289,7 @@
     let adminSelectedChannel = "";
     let supSelectedTeam = "ALL";
     let pendingRestorePayload = null;
+    let pendingDeleteAction = null;
 
     // ==================== SUPABASE MAPPERS & SYNC HELPERS ====================
     const dbToUser = r => ({
@@ -1441,20 +1443,36 @@
 
     async function saveConfigToCloud() {
       if (!sb) return;
-      await sb.from("app_config").upsert([
+      const { error } = await sb.from("app_config").upsert([
         { key: "org_data", value: orgData, updated_at: new Date().toISOString() },
         { key: "dynamic_catalogs", value: dynamicCatalogs, updated_at: new Date().toISOString() }
       ], { onConflict: "key" });
+      if (error) {
+        console.error("Config sync error:", error);
+        setSyncPill("err", "🔴 Sync Error");
+      } else {
+        setSyncPill("ok", "🟢 Cloud Live");
+      }
     }
     async function saveUserToCloud(u) {
       if (!sb || !u) return;
       const { error } = await sb.from("users").upsert(userToDb(u), { onConflict: "id" });
-      if (error) console.error("User sync error:", error);
+      if (error) {
+        console.error("User sync error:", error);
+        setSyncPill("err", "🔴 Sync Error");
+      } else {
+        setSyncPill("ok", "🟢 Cloud Live");
+      }
     }
     async function saveSaleToCloud(s) {
       if (!sb || !s) return;
       const { error } = await sb.from("daily_sales_details").upsert(saleToDb(s), { onConflict: "id" });
-      if (error) console.error("Sale sync error:", error);
+      if (error) {
+        console.error("Sale sync error:", error);
+        setSyncPill("err", "🔴 Sync Error");
+      } else {
+        setSyncPill("ok", "🟢 Cloud Live");
+      }
     }
     async function saveVaultToCloud(v) {
       if (!sb || !v) return;
@@ -1464,7 +1482,12 @@
     async function saveCrossToCloud(c) {
       if (!sb || !c) return;
       const { error } = await sb.from("cross_sell_records").upsert(crossToDb(c), { onConflict: "id" });
-      if (error) console.error("Cross-sell sync error:", error);
+      if (error) {
+        console.error("Cross-sell sync error:", error);
+        setSyncPill("err", "🔴 Sync Error");
+      } else {
+        setSyncPill("ok", "🟢 Cloud Live");
+      }
     }
 
     // ==================== HELPERS ====================
@@ -1540,6 +1563,13 @@
       if (!currentUser) toggleNotif();
       else { switchDashTab("users"); document.getElementById("userStatusFilter").value = "PENDING"; renderUsersTable(); }
     }
+
+    document.addEventListener("click", (e) => {
+      const bell = document.getElementById("bellContainer");
+      if (bell && !bell.contains(e.target)) document.getElementById("notifDropdown")?.classList.remove("open");
+      const userChip = document.querySelector(".user-chip-wrap");
+      if (userChip && !userChip.contains(e.target)) document.getElementById("userMenuDropdown")?.classList.remove("open");
+    });
 
     // ==================== AUTH ====================
     function switchAuthTab(tab) {
@@ -1975,3 +2005,1017 @@
       resetSaCrossForm(false); renderSaCrossView();
     }
     function editSaCross(id) {
+      const r = crossSellRecords.find(x => x.id === id); if (!r) return;
+      document.getElementById("saCsEditId").value = r.id;
+      document.getElementById("saCsCustName").value = r.custName;
+      document.getElementById("saCsOldContract").value = r.oldContract;
+      document.getElementById("saCsCustPhone").value = r.custPhone;
+      document.getElementById("saCsStatus").value = r.status;
+      document.getElementById("saCrossFormTitle").textContent = "EDIT CROSS-SELL CALL LOG";
+      document.getElementById("saCsSubmitBtn").textContent = "Update Log";
+    }
+    function resetSaCrossForm(clearMsg = true) {
+      ["saCsEditId","saCsCustName","saCsOldContract","saCsCustPhone"].forEach(id => document.getElementById(id).value = "");
+      document.getElementById("saCrossFormTitle").textContent = "DAILY CASH LOAN CROSS-SELL ENTRY";
+      document.getElementById("saCsSubmitBtn").textContent = "Save Call Log";
+      if (clearMsg) document.getElementById("saCsFeedback").innerHTML = "";
+    }
+    function renderSaPerfView() {
+      document.getElementById("saPerfTitle").textContent = `PERSONAL PERFORMANCE - ${getMonthLabel(CURRENT_MONTH)}`;
+      document.getElementById("saPerfSubline").textContent = `${currentUser.name.toUpperCase()} • ${currentUser.idCode} • ${currentUser.channel} • ${currentUser.team || "—"}`;
+      renderPerfMatrices("saPerfDailyMatrix", "saPerfRecent6M", saleId => saleId === currentUser.id);
+    }
+    function renderSaLookupView() {
+      const q = (document.getElementById("saLookupInput").value || "").trim().toLowerCase();
+      let rows = customerVault.filter(r => r.saleId === currentUser.id);
+      if (q) rows = rows.filter(r => (r.custName||"").toLowerCase().includes(q) || (r.contractNo||"").toLowerCase().includes(q) || (r.custPhone||"").toLowerCase().includes(q));
+      document.getElementById("saLookupCountLabel").textContent = `Showing ${rows.length} customer record(s)`;
+      document.getElementById("saLookupTableBody").innerHTML = rows.length === 0
+        ? `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:16px;">No matching customers found.</td></tr>`
+        : rows.map(r => `<tr><td style="font-weight:600;">${r.custName}</td><td>${r.contractNo}</td><td>${r.custPhone}</td><td>${r.relType||"—"}</td><td>${r.relName||"—"}</td><td>${r.relPhone||"—"}</td></tr>`).join("");
+    }
+
+    // ==================== TL VIEWS ====================
+    function getTlTeamSAs() {
+      return users.filter(u => u.role === "SA" && u.channel === currentUser.channel && u.team === currentUser.team);
+    }
+    function setTlPerfFilterAllMonth() {
+      tlPerfFilterMode = "MTD";
+      renderTlPerfView();
+    }
+    function renderTlPerfView() {
+      const dayInput = document.getElementById("tlPerfDayFilter");
+      if (!dayInput.value) dayInput.value = TODAY_DATE;
+      const activeEl = document.activeElement;
+      if (activeEl === dayInput) tlPerfFilterMode = "DAY";
+      const selDate = dayInput.value || TODAY_DATE;
+      document.getElementById("tlPerfTitle").textContent = `TEAM PERFORMANCE - ${getMonthLabel(CURRENT_MONTH)}`;
+      document.getElementById("tlPerfSubline").textContent =
+        `${currentUser.name.toUpperCase()} (TL) • ${currentUser.idCode} • ${currentUser.channel} • ${currentUser.team || "—"}`;
+
+      const teamSAs = getTlTeamSAs().filter(u => u.status === "Active");
+      const saIdSet = new Set(teamSAs.map(s => s.id));
+
+      const grand = { loans: 0, "SF.TW": 0, "SF.CD": 0, "Solar": 0, "Xsell": 0, "PL": 0, "PL.bundle": 0, total: 0 };
+      const saRowsHtml = teamSAs.map(sa => {
+        const b = { loans: 0, "SF.TW": 0, "SF.CD": 0, "Solar": 0, "Xsell": 0, "PL": 0, "PL.bundle": 0, total: 0 };
+        dailySalesDetails.forEach(r => {
+          if (r.saleId !== sa.id) return;
+          if (tlPerfFilterMode === "DAY" ? r.date !== selDate : !r.date.startsWith(`${CURRENT_MONTH}-`)) return;
+          const k = normalizeProdKey(r.product), v = Number(r.amount) || 0;
+          b.loans += 1; if (b[k] !== undefined) b[k] += v; b.total += v;
+        });
+        dailyRolledUpByDay.forEach(r => {
+          if (r.saleId !== sa.id) return;
+          if (tlPerfFilterMode === "DAY" ? r.date !== selDate : !r.date.startsWith(`${CURRENT_MONTH}-`)) return;
+          b.loans += r.loans || 0;
+          ["SF.TW","SF.CD","Solar","Xsell","PL","PL.bundle"].forEach(k => { const v = Number(r.products?.[k] || 0); b[k] += v; b.total += v; });
+        });
+        grand.loans += b.loans;
+        ["SF.TW","SF.CD","Solar","Xsell","PL","PL.bundle"].forEach(k => grand[k] += b[k]);
+        grand.total += b.total;
+
+        return `
+          <tr>
+            <td style="font-weight:600;">${sa.idCode}</td>
+            <td style="font-weight:600;">${sa.name}</td>
+            <td>${getStatusBadge(sa.status)}</td>
+            <td class="num">${formatLoans(b.loans)}</td>
+            <td class="num">${formatVol(b["SF.TW"])}</td>
+            <td class="num">${formatVol(b["SF.CD"])}</td>
+            <td class="num">${formatVol(b["Solar"])}</td>
+            <td class="num">${formatVol(b["Xsell"])}</td>
+            <td class="num">${formatVol(b["PL"])}</td>
+            <td class="num">${formatVol(b["PL.bundle"])}</td>
+            <td class="num" style="font-weight:700;">${formatVol(b.total, "-")}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const filterLabel = tlPerfFilterMode === "DAY" ? `${formatShortDate(selDate)}` : `${getMonthLabel(CURRENT_MONTH)} MTD`;
+      document.getElementById("tlPerfSaDetailTable").innerHTML = `
+        <thead>
+          <tr>
+            <th>SA ID Code</th><th>SA Name</th><th>Status</th>
+            <th class="num">#Loan</th><th class="num">Vol. TW</th><th class="num">Vol. CD</th>
+            <th class="num">Solar</th><th class="num">Xsell</th><th class="num">PL</th>
+            <th class="num">PL bundle</th><th class="num">Total Vol</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${saRowsHtml || `<tr><td colspan="11" style="text-align:center;color:var(--text-muted);padding:14px;">No active Sale Agents in this team.</td></tr>`}
+          <tr class="sa-grand">
+            <td colspan="3">Grand Total (${filterLabel})</td>
+            <td class="num">${formatLoans(grand.loans, "0")}</td>
+            <td class="num">${formatVol(grand["SF.TW"], "-")}</td>
+            <td class="num">${formatVol(grand["SF.CD"], "-")}</td>
+            <td class="num">${formatVol(grand["Solar"], "-")}</td>
+            <td class="num">${formatVol(grand["Xsell"], "-")}</td>
+            <td class="num">${formatVol(grand["PL"], "-")}</td>
+            <td class="num">${formatVol(grand["PL.bundle"], "-")}</td>
+            <td class="num">${formatVol(grand.total, "-")}</td>
+          </tr>
+        </tbody>
+      `;
+
+      renderPerfMatrices("tlPerfDailyMatrix", "tlPerfRecent6M", saleId => saIdSet.has(saleId));
+    }
+
+    // ==================== TL & ADMIN: CROSS-SELL RECORDS (XSELL) ====================
+    function initTlCrossFilters() {
+      const mEl = document.getElementById("tlCsMonthFilter");
+      if (mEl && !mEl.value) mEl.value = CURRENT_MONTH;
+      const isAdmin = currentUser && currentUser.role === "Admin";
+      const adminWrap = document.getElementById("tlCsAdminFilters");
+      adminWrap.classList.toggle("hidden", !isAdmin);
+      document.getElementById("tlCrossTitle").textContent = isAdmin
+        ? "CROSS-SELL RECORDS (XSELL) — ALL CHANNELS"
+        : "CROSS-SELL RECORDS (XSELL)";
+
+      if (isAdmin) {
+        const chSel = document.getElementById("tlCsChannelFilter");
+        const prevCh = chSel.value || "ALL";
+        chSel.innerHTML = `<option value="ALL">All Channels</option>` +
+          orgData.channels.map(c => `<option value="${c.name}">${c.name}</option>`).join("");
+        chSel.value = [...chSel.options].some(o => o.value === prevCh) ? prevCh : "ALL";
+        onTlCsChannelChange(false);
+
+        document.getElementById("tlCsTableHead").innerHTML = `
+          <tr>
+            <th>Date</th><th>Time</th><th>Channel</th><th>Team</th>
+            <th>SA ID Code</th><th>SA Name</th><th>Client Name</th>
+            <th>Agreement No.</th><th>Mobile</th><th>Status</th>
+          </tr>`;
+      } else {
+        document.getElementById("tlCsTableHead").innerHTML = `
+          <tr>
+            <th>Date</th><th>Time</th><th>SA ID Code</th><th>SA Name</th>
+            <th>Client Name</th><th>Agreement No.</th><th>Mobile</th><th>Status</th>
+          </tr>`;
+      }
+    }
+
+    function onTlCsChannelChange(shouldRender = true) {
+      const chName = document.getElementById("tlCsChannelFilter").value;
+      const tSel = document.getElementById("tlCsTeamFilter");
+      const prevTeam = tSel.value || "ALL";
+      let teams = [];
+      if (chName === "ALL") {
+        orgData.channels.forEach(c => c.teams.forEach(t => { if (!teams.includes(t)) teams.push(t); }));
+      } else {
+        const ch = orgData.channels.find(c => c.name === chName);
+        teams = ch ? ch.teams : [];
+      }
+      tSel.innerHTML = `<option value="ALL">All Teams</option>` + teams.map(t => `<option value="${t}">${t}</option>`).join("");
+      tSel.value = [...tSel.options].some(o => o.value === prevTeam) ? prevTeam : "ALL";
+      if (shouldRender) renderTlCrossView();
+    }
+
+    function onTlCsMonthChange() {
+      const m = document.getElementById("tlCsMonthFilter").value;
+      const dEl = document.getElementById("tlCsDateFilter");
+      if (dEl.value && !dEl.value.startsWith(m)) dEl.value = "";
+      renderTlCrossView();
+    }
+    function clearTlCsDateFilter() {
+      document.getElementById("tlCsDateFilter").value = "";
+      renderTlCrossView();
+    }
+    function getTlCrossFilteredRows() {
+      const isAdmin = currentUser && currentUser.role === "Admin";
+      const month = document.getElementById("tlCsMonthFilter").value || "";
+      const date = document.getElementById("tlCsDateFilter").value || "";
+      const q = (document.getElementById("tlCsSearch").value || "").trim().toLowerCase();
+
+      let rows = [];
+      if (isAdmin) {
+        const chFilter = document.getElementById("tlCsChannelFilter")?.value || "ALL";
+        const tmFilter = document.getElementById("tlCsTeamFilter")?.value || "ALL";
+        rows = crossSellRecords.slice();
+        if (chFilter !== "ALL") rows = rows.filter(r => r.channel === chFilter);
+        if (tmFilter !== "ALL") rows = rows.filter(r => r.team === tmFilter);
+      } else {
+        rows = crossSellRecords.filter(r => r.channel === currentUser.channel && r.team === currentUser.team);
+      }
+
+      if (date) rows = rows.filter(r => r.date === date);
+      else if (month) rows = rows.filter(r => r.month === month);
+
+      if (q) {
+        rows = rows.filter(r =>
+          (r.custName||"").toLowerCase().includes(q) ||
+          (r.oldContract||"").toLowerCase().includes(q) ||
+          (r.custPhone||"").toLowerCase().includes(q) ||
+          (r.saleName||"").toLowerCase().includes(q) ||
+          (r.idCode||"").toLowerCase().includes(q) ||
+          (r.team||"").toLowerCase().includes(q) ||
+          (r.channel||"").toLowerCase().includes(q)
+        );
+      }
+      return rows;
+    }
+    function renderTlCrossView() {
+      const isAdmin = currentUser && currentUser.role === "Admin";
+      const month = document.getElementById("tlCsMonthFilter").value || CURRENT_MONTH;
+      const rows = getTlCrossFilteredRows();
+      document.getElementById("tlCsCountBadge").textContent = `${rows.length} record(s)`;
+
+      const isCurrentMonth = month === CURRENT_MONTH;
+      const btnExp = document.getElementById("btnTlExportXsell");
+      const notice = document.getElementById("tlCsExportNotice");
+
+      if (isAdmin) {
+        btnExp.disabled = false;
+        notice.classList.add("hidden");
+      } else {
+        btnExp.disabled = !isCurrentMonth;
+        if (!isCurrentMonth) {
+          notice.classList.remove("hidden");
+          notice.innerHTML = `<div class="alert-inline alert-warning">Note: Team Leaders can only export Xsell records for the <strong>current month (${CURRENT_MONTH})</strong>.</div>`;
+        } else {
+          notice.classList.add("hidden");
+        }
+      }
+
+      const colspan = isAdmin ? 10 : 8;
+      document.getElementById("tlCsTableBody").innerHTML = rows.length === 0
+        ? `<tr><td colspan="${colspan}" style="text-align:center;color:var(--text-muted);padding:16px;">No Xsell records match the current filters.</td></tr>`
+        : rows.map(r => isAdmin ? `
+          <tr>
+            <td>${formatShortDate(r.date)}</td>
+            <td>${(r.time||"").slice(0,5)}</td>
+            <td>${r.channel || "—"}</td>
+            <td>${r.team || "—"}</td>
+            <td style="font-weight:600;">${r.idCode}</td>
+            <td>${r.saleName}</td>
+            <td style="font-weight:600;">${r.custName}</td>
+            <td>${r.oldContract}</td>
+            <td>${r.custPhone}</td>
+            <td>${r.status}</td>
+          </tr>
+        ` : `
+          <tr>
+            <td>${formatShortDate(r.date)}</td>
+            <td>${(r.time||"").slice(0,5)}</td>
+            <td style="font-weight:600;">${r.idCode}</td>
+            <td>${r.saleName}</td>
+            <td style="font-weight:600;">${r.custName}</td>
+            <td>${r.oldContract}</td>
+            <td>${r.custPhone}</td>
+            <td>${r.status}</td>
+          </tr>
+        `).join("");
+    }
+    function exportTlCrossExcel() {
+      const isAdmin = currentUser && currentUser.role === "Admin";
+      const month = document.getElementById("tlCsMonthFilter").value || CURRENT_MONTH;
+      if (!isAdmin && month !== CURRENT_MONTH) return;
+      const rows = getTlCrossFilteredRows();
+      if (rows.length === 0) { alert("No records available to export."); return; }
+
+      const headers = isAdmin
+        ? ["Date", "Time", "Channel", "Team", "SA ID Code", "SA Name", "Client Name", "Agreement No.", "Mobile", "Status"]
+        : ["Date", "Time", "SA ID Code", "SA Name", "Client Name", "Agreement No.", "Mobile", "Status"];
+      const csvRows = [headers.join(",")];
+      rows.forEach(r => {
+        const vals = isAdmin
+          ? [formatShortDate(r.date), (r.time||"").slice(0,5), r.channel||"", r.team||"", r.idCode, r.saleName, r.custName, r.oldContract, `'${r.custPhone}`, r.status]
+          : [formatShortDate(r.date), (r.time||"").slice(0,5), r.idCode, r.saleName, r.custName, r.oldContract, `'${r.custPhone}`, r.status];
+        csvRows.push(vals.map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
+      });
+      const blob = new Blob(["\uFEFF" + csvRows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      const scopeTag = isAdmin ? "ALL_CHANNELS" : (currentUser.team || "TEAM").replace(/\s+/g,"_");
+      a.download = `Xsell_Records_${scopeTag}_${month || "ALL"}.csv`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // ==================== TL & ADMIN: CUSTOMER SEARCH ====================
+    function initTlLookupFilters() {
+      const isAdmin = currentUser && currentUser.role === "Admin";
+      const adminWrap = document.getElementById("tlLookupAdminFilters");
+      adminWrap.classList.toggle("hidden", !isAdmin);
+      document.getElementById("tlLookupTitle").textContent = isAdmin
+        ? "CUSTOMER SEARCH (ALL CHANNELS & TEAMS)"
+        : "CUSTOMER SEARCH (TEAM DATABASE)";
+
+      if (isAdmin) {
+        const chSel = document.getElementById("tlLookupChannelFilter");
+        const prevCh = chSel.value || "ALL";
+        chSel.innerHTML = `<option value="ALL">All Channels</option>` +
+          orgData.channels.map(c => `<option value="${c.name}">${c.name}</option>`).join("");
+        chSel.value = [...chSel.options].some(o => o.value === prevCh) ? prevCh : "ALL";
+        onTlLookupChannelChange(false);
+
+        document.getElementById("tlLookupTableHead").innerHTML = `
+          <tr>
+            <th>Client Name</th><th>Agreement No.</th><th>Mobile</th>
+            <th>Ref. Relation</th><th>Ref. Name</th><th>Ref. Phone</th>
+            <th>Channel</th><th>Team</th><th>SA ID Code</th><th>SA Name</th>
+          </tr>`;
+      } else {
+        document.getElementById("tlLookupTableHead").innerHTML = `
+          <tr>
+            <th>Client Name</th><th>Agreement No.</th><th>Mobile</th>
+            <th>Ref. Relation</th><th>Ref. Name</th><th>Ref. Phone</th>
+            <th>SA ID Code</th><th>SA Name</th>
+          </tr>`;
+      }
+    }
+
+    function onTlLookupChannelChange(shouldRender = true) {
+      const chName = document.getElementById("tlLookupChannelFilter").value;
+      const tSel = document.getElementById("tlLookupTeamFilter");
+      const prevTeam = tSel.value || "ALL";
+      let teams = [];
+      if (chName === "ALL") {
+        orgData.channels.forEach(c => c.teams.forEach(t => { if (!teams.includes(t)) teams.push(t); }));
+      } else {
+        const ch = orgData.channels.find(c => c.name === chName);
+        teams = ch ? ch.teams : [];
+      }
+      tSel.innerHTML = `<option value="ALL">All Teams</option>` + teams.map(t => `<option value="${t}">${t}</option>`).join("");
+      tSel.value = [...tSel.options].some(o => o.value === prevTeam) ? prevTeam : "ALL";
+      if (shouldRender) renderTlLookupView();
+    }
+
+    function renderTlLookupView() {
+      const isAdmin = currentUser && currentUser.role === "Admin";
+      const q = (document.getElementById("tlLookupInput").value || "").trim().toLowerCase();
+
+      let rows = [];
+      if (isAdmin) {
+        const chFilter = document.getElementById("tlLookupChannelFilter")?.value || "ALL";
+        const tmFilter = document.getElementById("tlLookupTeamFilter")?.value || "ALL";
+        rows = customerVault.slice();
+        if (chFilter !== "ALL") rows = rows.filter(r => r.channel === chFilter);
+        if (tmFilter !== "ALL") rows = rows.filter(r => r.team === tmFilter);
+      } else {
+        rows = customerVault.filter(r => r.channel === currentUser.channel && r.team === currentUser.team);
+      }
+
+      if (q) {
+        rows = rows.filter(r =>
+          (r.custName||"").toLowerCase().includes(q) ||
+          (r.contractNo||"").toLowerCase().includes(q) ||
+          (r.custPhone||"").toLowerCase().includes(q) ||
+          (r.saleName||"").toLowerCase().includes(q) ||
+          (r.idCode||"").toLowerCase().includes(q) ||
+          (r.team||"").toLowerCase().includes(q) ||
+          (r.channel||"").toLowerCase().includes(q)
+        );
+      }
+      document.getElementById("tlLookupCountLabel").textContent = `Showing ${rows.length} customer record(s)`;
+
+      const colspan = isAdmin ? 10 : 8;
+      document.getElementById("tlLookupTableBody").innerHTML = rows.length === 0
+        ? `<tr><td colspan="${colspan}" style="text-align:center;color:var(--text-muted);padding:16px;">No matching customers found.</td></tr>`
+        : rows.map(r => isAdmin ? `
+          <tr>
+            <td style="font-weight:600;">${r.custName}</td><td>${r.contractNo}</td><td>${r.custPhone}</td>
+            <td>${r.relType || "—"}</td><td>${r.relName || "—"}</td><td>${r.relPhone || "—"}</td>
+            <td>${r.channel || "—"}</td><td>${r.team || "—"}</td><td>${r.idCode}</td><td>${r.saleName}</td>
+          </tr>
+        ` : `
+          <tr>
+            <td style="font-weight:600;">${r.custName}</td><td>${r.contractNo}</td><td>${r.custPhone}</td>
+            <td>${r.relType || "—"}</td><td>${r.relName || "—"}</td><td>${r.relPhone || "—"}</td>
+            <td>${r.idCode}</td><td>${r.saleName}</td>
+          </tr>
+        `).join("");
+    }
+
+    // ==================== SUPERVISOR & ADMIN: PERFORMANCE BY CHANNELS ====================
+    function getActiveChannelName() {
+      if (currentUser && currentUser.role === "Admin") {
+        if (!adminSelectedChannel || !orgData.channels.some(c => c.name === adminSelectedChannel)) {
+          adminSelectedChannel = orgData.channels[0]?.name || "";
+        }
+        return adminSelectedChannel;
+      }
+      return currentUser ? currentUser.channel : "";
+    }
+
+    function getSupChannelTeams() {
+      const chName = getActiveChannelName();
+      const ch = orgData.channels.find(c => c.name === chName);
+      return ch ? ch.teams : [];
+    }
+
+    function onAdminChannelChange() {
+      const sel = document.getElementById("adminChannelSelect");
+      adminSelectedChannel = sel ? sel.value : (orgData.channels[0]?.name || "");
+      supSelectedTeam = "ALL";
+      renderSupDailyByTeam();
+      renderSup2MonthsTable();
+    }
+
+    function onSupTeamChange() {
+      const sel = document.getElementById("supTeamSelect");
+      supSelectedTeam = sel ? sel.value : "ALL";
+      renderSupDailyByTeam();
+    }
+
+    function renderSupPerfView() {
+      const isAdmin = currentUser && currentUser.role === "Admin";
+      document.getElementById("supPerfTitle").textContent = isAdmin
+        ? `PERFORMANCE BY CHANNELS - ${getMonthLabel(CURRENT_MONTH)}`
+        : `CHANNEL PERFORMANCE - ${getMonthLabel(CURRENT_MONTH)}`;
+
+      const sublineEl = document.getElementById("supPerfSubline");
+      const adminBar = document.getElementById("adminChannelSelectorWrap");
+
+      if (isAdmin) {
+        sublineEl.classList.add("hidden");
+        adminBar.classList.remove("hidden");
+        const chSel = document.getElementById("adminChannelSelect");
+        if (!adminSelectedChannel || !orgData.channels.some(c => c.name === adminSelectedChannel)) {
+          adminSelectedChannel = orgData.channels[0]?.name || "";
+        }
+        chSel.innerHTML = orgData.channels.map(c => `<option value="${c.name}" ${c.name === adminSelectedChannel ? "selected" : ""}>${c.name}</option>`).join("");
+      } else {
+        sublineEl.classList.remove("hidden");
+        adminBar.classList.add("hidden");
+        sublineEl.textContent = `${currentUser.name.toUpperCase()} (SUP) • ${currentUser.idCode} • ${currentUser.channel}`;
+      }
+
+      const teams = getSupChannelTeams();
+      if (supSelectedTeam !== "ALL" && !teams.includes(supSelectedTeam)) {
+        supSelectedTeam = "ALL";
+      }
+
+      renderSupDailyByTeam();
+      renderSup2MonthsTable();
+    }
+
+    function renderSupDailyByTeam() {
+      const chName = getActiveChannelName();
+      const teams = getSupChannelTeams();
+      const [curYear, curMonthNum] = CURRENT_MONTH.split("-");
+      const totalDaysInMonth = getDaysInMonth(CURRENT_MONTH);
+      const todayDayNum = TODAY_DATE.startsWith(`${CURRENT_MONTH}-`) ? parseInt(TODAY_DATE.slice(8, 10), 10) : -1;
+
+      const targetSAs = users.filter(u =>
+        u.role === "SA" &&
+        u.channel === chName &&
+        (supSelectedTeam === "ALL" || u.team === supSelectedTeam)
+      );
+      const saIdSet = new Set(targetSAs.map(s => s.id));
+
+      const rowSpecs = [
+        { key: "loans", label: "#Loan", isVol: false },
+        { key: "SF.TW", label: "Vol. TW", isVol: true },
+        { key: "SF.CD", label: "Vol. CD", isVol: true },
+        { key: "Solar", label: "Solar", isVol: true },
+        { key: "Xsell", label: "Xsell", isVol: true },
+        { key: "PL", label: "PL", isVol: true },
+        { key: "PL.bundle", label: "PL bundle", isVol: true }
+      ];
+      const days = {};
+      for (let d = 1; d <= totalDaysInMonth; d++) {
+        days[d] = { loans: 0, "SF.TW": 0, "SF.CD": 0, "Solar": 0, "Xsell": 0, "PL": 0, "PL.bundle": 0, total: 0 };
+      }
+
+      dailyRolledUpByDay.forEach(r => {
+        if (!saIdSet.has(r.saleId) || !r.date.startsWith(`${CURRENT_MONTH}-`)) return;
+        const d = parseInt(r.date.slice(8, 10), 10);
+        if (!days[d]) return;
+        days[d].loans += r.loans || 0;
+        ["SF.TW","SF.CD","Solar","Xsell","PL","PL.bundle"].forEach(k => {
+          const v = Number(r.products?.[k] || 0);
+          days[d][k] += v;
+          days[d].total += v;
+        });
+      });
+      dailySalesDetails.forEach(r => {
+        if (!saIdSet.has(r.saleId) || !r.date.startsWith(`${CURRENT_MONTH}-`)) return;
+        const d = parseInt(r.date.slice(8, 10), 10);
+        if (!days[d]) return;
+        const k = normalizeProdKey(r.product), v = Number(r.amount) || 0;
+        days[d].loans += 1;
+        if (days[d][k] !== undefined) days[d][k] += v;
+        days[d].total += v;
+      });
+
+      const displayDays = Array.from({ length: totalDaysInMonth }, (_, i) => i + 1);
+      const mtd = { loans: 0, "SF.TW": 0, "SF.CD": 0, "Solar": 0, "Xsell": 0, "PL": 0, "PL.bundle": 0, total: 0 };
+      displayDays.forEach(d => {
+        mtd.loans += days[d].loans;
+        ["SF.TW","SF.CD","Solar","Xsell","PL","PL.bundle"].forEach(k => mtd[k] += days[d][k]);
+        mtd.total += days[d].total;
+      });
+
+      const fmtVal = (val, isVol, emptyAs = "") => isVol ? formatVol(val, emptyAs) : formatLoans(val, emptyAs);
+      const getDayColClass = d => {
+        if (d === todayDayNum) return "today-col";
+        const dow = new Date(Number(curYear), Number(curMonthNum) - 1, d).getDay();
+        return (dow === 0 || dow === 6) ? "weekend-col" : "";
+      };
+
+      const teamOptionsHtml = [
+        `<option value="ALL" ${supSelectedTeam === "ALL" ? "selected" : ""}>All Teams</option>`,
+        ...teams.map(t => `<option value="${t}" ${supSelectedTeam === t ? "selected" : ""}>${t}</option>`)
+      ].join("");
+
+      document.getElementById("supPerfDailyMatrix").innerHTML = `
+        <thead>
+          <tr>
+            <th class="item-col">
+              <select id="supTeamSelect" class="sup-team-select" onchange="onSupTeamChange()" title="Select a team to filter daily performance">
+                ${teamOptionsHtml}
+              </select>
+            </th>
+            ${displayDays.map(d => `<th class="num ${getDayColClass(d)}">${d}</th>`).join("")}
+            <th class="num mtd-col">MTD</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rowSpecs.map(s => `
+            <tr>
+              <td class="item-col">${s.label}</td>
+              ${displayDays.map(d => `<td class="num ${getDayColClass(d)}">${fmtVal(days[d][s.key], s.isVol)}</td>`).join("")}
+              <td class="num mtd-col">${fmtVal(mtd[s.key], s.isVol, "-")}</td>
+            </tr>
+          `).join("")}
+          <tr class="sa-grand">
+            <td class="item-col">Grand Total</td>
+            ${displayDays.map(d => `<td class="num ${getDayColClass(d)}">${formatVol(days[d].total, "-")}</td>`).join("")}
+            <td class="num mtd-col">${formatVol(mtd.total, "-")}</td>
+          </tr>
+        </tbody>
+      `;
+    }
+
+    function renderSup2MonthsTable() {
+      const chName = getActiveChannelName();
+      const teams = getSupChannelTeams();
+      const [curM, prevM] = getRecentMonthWindow(CURRENT_MONTH, 2);
+
+      const fmtPct = (curr, prev) => {
+        if (!prev || prev <= 0) return curr > 0 ? "+100.0%" : "-";
+        const pct = ((curr - prev) / prev) * 100;
+        return `${pct > 0 ? "+" : ""}${pct.toFixed(1)}%`;
+      };
+
+      const grand = {
+        activeSaCur: 0, activeSaPrev: 0,
+        "SF.TW": 0, "SF.CD": 0, "Solar": 0, "Xsell": 0, "PL": 0, "PL.bundle": 0,
+        totalCur: 0, totalPrev: 0
+      };
+
+      const rowsHtml = teams.map(teamName => {
+        const allTeamSAs = users.filter(u => u.role === "SA" && u.channel === chName && u.team === teamName);
+        const activeSaCur = allTeamSAs.filter(u => u.status === "Active").length;
+        const activeSaPrev = (typeof historicalActiveSaByTeam === "object" && historicalActiveSaByTeam[teamName]?.[prevM.key] != null)
+          ? historicalActiveSaByTeam[teamName][prevM.key]
+          : activeSaCur;
+
+        const saIdSet = new Set(allTeamSAs.map(u => u.id));
+        const cur = { "SF.TW": 0, "SF.CD": 0, "Solar": 0, "Xsell": 0, "PL": 0, "PL.bundle": 0, total: 0 };
+        let prevTotal = 0;
+
+        dailySalesDetails.forEach(r => {
+          if (!saIdSet.has(r.saleId) || !r.date.startsWith(`${curM.key}-`)) return;
+          const k = normalizeProdKey(r.product), v = Number(r.amount) || 0;
+          if (cur[k] !== undefined) cur[k] += v;
+          cur.total += v;
+        });
+        dailyRolledUpByDay.forEach(r => {
+          if (!saIdSet.has(r.saleId) || !r.date.startsWith(`${curM.key}-`)) return;
+          ["SF.TW","SF.CD","Solar","Xsell","PL","PL.bundle"].forEach(k => {
+            const v = Number(r.products?.[k] || 0);
+            cur[k] += v;
+            cur.total += v;
+          });
+        });
+
+        compressedM1Daily.forEach(r => {
+          if (!saIdSet.has(r.saleId) || !(r.date || "").startsWith(`${prevM.key}-`)) return;
+          prevTotal += Number(r.amount || 0);
+        });
+        compressedM2Monthly.forEach(r => {
+          if (!saIdSet.has(r.saleId) || r.month !== prevM.key) return;
+          prevTotal += Number(r.amount || 0);
+        });
+
+        const volPerSaCur = activeSaCur > 0 ? cur.total / activeSaCur : 0;
+        const volPerSaPrev = activeSaPrev > 0 ? prevTotal / activeSaPrev : 0;
+
+        grand.activeSaCur += activeSaCur;
+        grand.activeSaPrev += activeSaPrev;
+        ["SF.TW","SF.CD","Solar","Xsell","PL","PL.bundle"].forEach(k => grand[k] += cur[k]);
+        grand.totalCur += cur.total;
+        grand.totalPrev += prevTotal;
+
+        return `
+          <tr>
+            <td class="team-cell">${teamName}</td>
+            <td>${formatLoans(activeSaCur, "0")}</td>
+            <td>${formatVol(cur["SF.TW"])}</td>
+            <td>${formatVol(cur["SF.CD"])}</td>
+            <td>${formatVol(cur["Solar"])}</td>
+            <td>${formatVol(cur["Xsell"])}</td>
+            <td>${formatVol(cur["PL"])}</td>
+            <td>${formatVol(cur["PL.bundle"])}</td>
+            <td>${formatVol(cur.total, "-")}</td>
+            <td class="col-prev">${formatVol(prevTotal, "-")}</td>
+            <td class="col-pct">${fmtPct(cur.total, prevTotal)}</td>
+            <td>${formatVol(volPerSaCur, "-")}</td>
+            <td class="col-prev">${formatVol(volPerSaPrev, "-")}</td>
+            <td class="col-pct">${fmtPct(volPerSaCur, volPerSaPrev)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const gVolPerSaCur = grand.activeSaCur > 0 ? grand.totalCur / grand.activeSaCur : 0;
+      const gVolPerSaPrev = grand.activeSaPrev > 0 ? grand.totalPrev / grand.activeSaPrev : 0;
+
+      document.getElementById("supPerf2MonthsTable").innerHTML = `
+        <thead>
+          <tr>
+            <th class="col-left">Team Name</th><th>#Active SA</th>
+            <th>Vol. TW</th><th>Vol. CD</th><th>Solar</th><th>Xsell</th><th>PL</th><th>PL bundle</th>
+            <th>Total Vol (${curM.label})</th><th>Total Vol (${prevM.label})</th><th>% (+/-)</th>
+            <th>Vol/SA (${curM.label})</th><th>Vol/SA (${prevM.label})</th><th>% (+/-)</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rowsHtml || `<tr><td colspan="14" style="text-align:center;color:var(--text-muted);padding:14px;">No teams configured in this channel.</td></tr>`}
+          <tr class="sa-grand">
+            <td class="col-left">Grand Total</td>
+            <td>${formatLoans(grand.activeSaCur, "0")}</td>
+            <td>${formatVol(grand["SF.TW"], "-")}</td>
+            <td>${formatVol(grand["SF.CD"], "-")}</td>
+            <td>${formatVol(grand["Solar"], "-")}</td>
+            <td>${formatVol(grand["Xsell"], "-")}</td>
+            <td>${formatVol(grand["PL"], "-")}</td>
+            <td>${formatVol(grand["PL.bundle"], "-")}</td>
+            <td>${formatVol(grand.totalCur, "-")}</td>
+            <td class="col-prev">${formatVol(grand.totalPrev, "-")}</td>
+            <td class="col-pct">${fmtPct(grand.totalCur, grand.totalPrev)}</td>
+            <td>${formatVol(gVolPerSaCur, "-")}</td>
+            <td class="col-prev">${formatVol(gVolPerSaPrev, "-")}</td>
+            <td class="col-pct">${fmtPct(gVolPerSaCur, gVolPerSaPrev)}</td>
+          </tr>
+        </tbody>
+      `;
+    }
+
+    // ==================== BACKUP DATA & RESTORE (ADMIN ONLY) ====================
+    function renderBackupView() {
+      const stats = [
+        { label: "Channels", val: orgData.channels.length },
+        { label: "Users", val: users.length },
+        { label: "Daily Sales (M)", val: dailySalesDetails.length },
+        { label: "Rolled-up Daily", val: dailyRolledUpByDay.length },
+        { label: "Compressed (M-1)", val: compressedM1Daily.length },
+        { label: "Compressed (M-2)", val: compressedM2Monthly.length },
+        { label: "Customer Vault", val: customerVault.length },
+        { label: "Xsell Records", val: crossSellRecords.length }
+      ];
+      document.getElementById("backupStatsGrid").innerHTML = stats.map(s => `
+        <div class="backup-stat-card">
+          <div class="backup-stat-label">${s.label}</div>
+          <div class="backup-stat-val">${formatLoans(s.val, "0")}</div>
+        </div>
+      `).join("");
+    }
+
+    function downloadFullBackupJson() {
+      if (!currentUser || currentUser.role !== "Admin") return;
+      const now = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      const stamp = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}`;
+      const payload = {
+        meta: {
+          app: "KPI_SALES_MANAGEMENT",
+          version: "v16-golive",
+          exportedAt: now.toISOString(),
+          exportedBy: `${currentUser.name} (${currentUser.idCode})`,
+          currentMonth: CURRENT_MONTH
+        },
+        data: {
+          orgData, dynamicCatalogs, users, dailySalesDetails, dailyRolledUpByDay,
+          compressedM1Daily, compressedM2Monthly, customerVault, crossSellRecords
+        }
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Backup_KPI_Data_${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      document.getElementById("backupExportFeedback").innerHTML =
+        `<div class="alert-inline alert-success" style="margin-bottom:0;">✅ Backup exported: <strong>Backup_KPI_Data_${stamp}.json</strong></div>`;
+    }
+
+    function onRestoreFileSelected(event) {
+      const file = event.target.files?.[0];
+      const previewBox = document.getElementById("restorePreviewBox");
+      const btnConfirm = document.getElementById("btnConfirmRestore");
+      const btnCancel = document.getElementById("btnCancelRestore");
+      const fb = document.getElementById("restoreFeedback");
+      fb.innerHTML = "";
+      pendingRestorePayload = null;
+
+      if (!file) {
+        previewBox.classList.add("hidden");
+        btnConfirm.classList.add("hidden");
+        btnCancel.classList.add("hidden");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const d = parsed && parsed.data ? parsed.data : parsed;
+          if (!d || !Array.isArray(d.users) || !d.orgData || !Array.isArray(d.orgData.channels)) {
+            throw new Error("Invalid backup file structure (missing users or orgData).");
+          }
+          pendingRestorePayload = d;
+          const metaTime = parsed.meta?.exportedAt ? new Date(parsed.meta.exportedAt).toLocaleString("en-US") : "Unknown";
+          const metaBy = parsed.meta?.exportedBy || "Unknown";
+
+          previewBox.classList.remove("hidden");
+          previewBox.innerHTML = `
+            <div class="alert-inline alert-info" style="margin-bottom:8px;">
+              <strong>Valid backup file!</strong> Exported: <b>${metaTime}</b> (by ${metaBy})<br/>
+              Contents: <b>${formatLoans(d.orgData.channels.length, "0")}</b> Channels • <b>${formatLoans(d.users.length, "0")}</b> Users •
+              <b>${formatLoans((d.dailySalesDetails||[]).length, "0")}</b> Daily Sales • <b>${formatLoans((d.customerVault||[]).length, "0")}</b> Customer Vault •
+              <b>${formatLoans((d.crossSellRecords||[]).length, "0")}</b> Xsell.
+            </div>`;
+          btnConfirm.classList.remove("hidden");
+          btnCancel.classList.remove("hidden");
+        } catch (err) {
+          previewBox.classList.add("hidden");
+          btnConfirm.classList.add("hidden");
+          btnCancel.classList.add("hidden");
+          fb.innerHTML = `<div class="alert-inline alert-danger" style="margin-bottom:0;">❌ Error reading file: ${err.message}</div>`;
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    }
+
+    async function confirmRestoreBackup() {
+      if (!pendingRestorePayload) return;
+      if (!confirm("Are you sure you want to restore all data from this backup file to Supabase? Existing records with matching IDs will be overwritten.")) return;
+      const d = pendingRestorePayload;
+      orgData = d.orgData;
+      if (Array.isArray(d.dynamicCatalogs)) dynamicCatalogs = d.dynamicCatalogs;
+      users = d.users;
+      if (Array.isArray(d.dailySalesDetails)) dailySalesDetails = d.dailySalesDetails;
+      if (Array.isArray(d.dailyRolledUpByDay)) dailyRolledUpByDay = d.dailyRolledUpByDay;
+      if (Array.isArray(d.compressedM1Daily)) compressedM1Daily = d.compressedM1Daily;
+      if (Array.isArray(d.compressedM2Monthly)) compressedM2Monthly = d.compressedM2Monthly;
+      if (Array.isArray(d.customerVault)) customerVault = d.customerVault;
+      if (Array.isArray(d.crossSellRecords)) crossSellRecords = d.crossSellRecords;
+
+      const fb = document.getElementById("restoreFeedback");
+      fb.innerHTML = `<div class="alert-inline alert-info" style="margin-bottom:0;">⏳ Restoring data to Supabase...</div>`;
+
+      if (sb) {
+        try {
+          await saveConfigToCloud();
+          if (users.length > 0) await sb.from("users").upsert(users.map(userToDb), { onConflict: "id" });
+          if (dailySalesDetails.length > 0) await sb.from("daily_sales_details").upsert(dailySalesDetails.map(saleToDb), { onConflict: "id" });
+          if (crossSellRecords.length > 0) await sb.from("cross_sell_records").upsert(crossSellRecords.map(crossToDb), { onConflict: "id" });
+          if (dailyRolledUpByDay.length > 0) await sb.from("daily_rolled_up").insert(dailyRolledUpByDay.map(rolledToDb));
+          if (compressedM1Daily.length > 0) await sb.from("compressed_m1_daily").insert(compressedM1Daily.map(m1ToDb));
+          if (compressedM2Monthly.length > 0) await sb.from("compressed_m2_monthly").insert(compressedM2Monthly.map(m2ToDb));
+          if (customerVault.length > 0) await sb.from("customer_vault").insert(customerVault.map(vaultToDb));
+        } catch (err) {
+          console.error("Restore cloud error:", err);
+          fb.innerHTML = `<div class="alert-inline alert-warning" style="margin-bottom:0;">⚠️ Local state restored, but cloud sync encountered an error: ${err.message || err}</div>`;
+          return;
+        }
+      }
+
+      const restoredAdmin = users.find(u => u.id === currentUser.id) || users.find(u => u.role === "Admin");
+      if (restoredAdmin) currentUser = restoredAdmin;
+
+      adminSelectedChannel = orgData.channels[0]?.name || "";
+      activeCatalogId = dynamicCatalogs[0]?.id || "";
+      resetRestoreState();
+      renderBackupView();
+      updateNotifications();
+      renderDashboardNav();
+      fb.innerHTML = `<div class="alert-inline alert-success" style="margin-bottom:0;">✅ All data has been restored and synced to Supabase!</div>`;
+    }
+
+    function resetRestoreState() {
+      pendingRestorePayload = null;
+      document.getElementById("restoreFileInput").value = "";
+      document.getElementById("restorePreviewBox").classList.add("hidden");
+      document.getElementById("btnConfirmRestore").classList.add("hidden");
+      document.getElementById("btnCancelRestore").classList.add("hidden");
+    }
+
+    // ==================== USER MANAGEMENT & APPROVAL ====================
+    function getFilteredUsersForTable() {
+      const filter = document.getElementById("userStatusFilter").value;
+      const q = (document.getElementById("userSearchInput").value || "").trim().toLowerCase();
+      let list = getManageableUsers(currentUser);
+      if (filter === "PENDING") { const ids = getPendingApprovalsFor(currentUser).map(x => x.id); list = list.filter(u => ids.includes(u.id)); }
+      else if (filter === "NEED_INFO") list = list.filter(u => u.status.startsWith("Pend ") && u.approvalType === "UPDATE_INFO");
+      else if (filter === "ACTIVE") list = list.filter(u => u.status === "Active");
+      else if (filter === "REJECTED") list = list.filter(u => u.status === "Rejected");
+      else if (filter === "DEACTIVE") list = list.filter(u => u.status === "Deactive");
+      if (q) list = list.filter(u => (u.name||"").toLowerCase().includes(q) || (u.idCode||"").toLowerCase().includes(q) || (u.phone||"").toLowerCase().includes(q) || (u.email||"").toLowerCase().includes(q) || (u.channel||"").toLowerCase().includes(q) || (u.team||"").toLowerCase().includes(q));
+      return list;
+    }
+    function renderUsersTable() {
+      const list = getFilteredUsersForTable();
+      const scopeSub = document.getElementById("userScopeSubtitle");
+      scopeSub.textContent = currentUser.role === "Admin"
+        ? "Admin Scope (Lv1): All Supervisors, Team Leaders, and Sale Agents."
+        : (currentUser.role === "Sup"
+          ? `Supervisor Scope (Lv2 - ${currentUser.channel}): Manage Team Leaders.`
+          : `Team Leader Scope (Lv3 - ${currentUser.team}): Manage, approve, and activate/deactivate Sale Agents.`);
+      document.getElementById("usersTableBody").innerHTML = list.length === 0
+        ? `<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:22px;">No users match the selected filters.</td></tr>`
+        : list.map(u => {
+          const canApprove = (currentUser.role === "TL" && u.status === "Pend TL approval") || (currentUser.role === "Sup" && u.status === "Pend Sup approval") || (currentUser.role === "Admin" && u.status === "Pend Admin approval");
+          const canToggle = currentUser.role === "Admin" || (currentUser.role === "Sup" && u.role === "TL" && u.channel === currentUser.channel) || (currentUser.role === "TL" && u.role === "SA" && u.channel === currentUser.channel && u.team === currentUser.team);
+          let actions = "";
+          if (u.status.startsWith("Pend ") && canApprove) actions += `<button class="btn btn-success btn-xs" onclick="openApproveModal('${u.id}','${u.approvalType||"NEW_CODE"}')">Approve</button><button class="btn btn-danger btn-xs" onclick="openRejectModal('${u.id}')">Reject</button>`;
+          else if (u.status === "Active" && canToggle) actions += `<button class="btn btn-outline btn-xs" onclick="toggleDeactive('${u.id}')">Deactivate</button>`;
+          else if (u.status === "Deactive" && canToggle) actions += `<button class="btn btn-primary btn-xs" onclick="toggleDeactive('${u.id}')">Activate</button>`;
+          return `<tr><td style="font-weight:700;">${u.name}</td><td style="font-weight:700;color:#1e40af;">${u.idCode}</td><td>${u.phone}</td><td>${u.email}</td><td>${u.channel}</td><td>${u.team||"—"}</td><td>${getStatusBadge(u.status)}</td><td><div class="action-stack">${actions||"—"}</div></td></tr>`;
+        }).join("");
+    }
+    function exportUsersExcel() {
+      if (!currentUser || currentUser.role !== "Admin") return;
+      const list = getFilteredUsersForTable();
+      const headers = ["Full Name","ID Code","Phone Number","Email","Channel Name","Team Name","Status","Role"];
+      const csvRows = [headers.join(",")];
+      list.forEach(u => csvRows.push([u.name,u.idCode,`'${u.phone}`,u.email,u.channel,u.team||"",u.status,u.role].map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")));
+      const blob = new Blob(["\uFEFF"+csvRows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = url; a.download = `Users_List_${TODAY_DATE}.csv`; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+    }
+    function openApproveModal(userId, mode) {
+      const u = users.find(x => x.id === userId); if (!u) return;
+      approveTargetId = userId; approveTargetMode = mode || "NEW_CODE";
+      document.getElementById("approveModalTitle").textContent = mode === "UPDATE_INFO" ? "Approve Info Update" : "Approve New Account";
+      document.getElementById("approveModalDesc").innerHTML = `Please verify details for <strong>${u.name} (${u.role})</strong>.`;
+      document.getElementById("appEditName").value = u.name; document.getElementById("appEditIdCode").value = u.idCode; document.getElementById("appEditEmail").value = u.email;
+      populateChannelsSelect("appEditChannel"); document.getElementById("appEditChannel").value = u.channel; populateAppEditTeams();
+      document.getElementById("appEditTeamGroup").classList.toggle("hidden", u.role === "Sup");
+      if (u.role !== "Sup") document.getElementById("appEditTeam").value = u.team;
+      document.getElementById("appEditNote").value = u.approvalNote || "";
+      openModal("approveInfoModal");
+    }
+    async function confirmApproveWithInfo() {
+      const u = users.find(x => x.id === approveTargetId); if (!u) return;
+      u.name = document.getElementById("appEditName").value.trim() || u.name;
+      u.idCode = document.getElementById("appEditIdCode").value.trim() || u.idCode;
+      u.email = document.getElementById("appEditEmail").value.trim() || u.email;
+      u.channel = document.getElementById("appEditChannel").value;
+      u.team = u.role === "Sup" ? "" : document.getElementById("appEditTeam").value;
+      u.approvalNote = document.getElementById("appEditNote").value.trim();
+      if (u.status === "Pend TL approval" || u.status === "Pend Sup approval") { u.stage1Status = "Approved"; u.stage2Status = "Pending"; u.status = "Pend Admin approval"; }
+      else if (u.status === "Pend Admin approval") { u.stage2Status = "Approved"; u.status = "Active"; u.approvalType = "NONE"; }
+      await saveUserToCloud(u);
+      closeModal("approveInfoModal"); updateNotifications(); if (currentUser) { renderDashboardNav(); renderUsersTable(); }
+    }
+    function openRejectModal(userId) { rejectTargetId = userId; document.getElementById("rejectReasonInput").value = ""; openModal("rejectModal"); }
+    async function confirmReject() {
+      const u = users.find(x => x.id === rejectTargetId); if (!u) return;
+      u.status = "Rejected"; u.rejectReason = document.getElementById("rejectReasonInput").value.trim() || "Provided information is invalid.";
+      await saveUserToCloud(u);
+      closeModal("rejectModal"); updateNotifications(); if (currentUser) { renderDashboardNav(); renderUsersTable(); }
+    }
+    async function toggleDeactive(userId) {
+      const u = users.find(x => x.id === userId); if (!u) return;
+      const next = u.status === "Active" ? "Deactive" : "Active";
+      if (!confirm(`Change status of ${u.name} (${u.idCode}) to ${next}?`)) return;
+      u.status = next;
+      await saveUserToCloud(u);
+      renderUsersTable();
+    }
+    function onAdmRoleChange() { document.getElementById("admTeamGroup").classList.toggle("hidden", document.getElementById("admRole").value === "Sup"); }
+    async function confirmAdminCreate() {
+      const role = document.getElementById("admRole").value, idCode = document.getElementById("admIdCode").value.trim(), name = document.getElementById("admName").value.trim();
+      const phone = document.getElementById("admPhone").value.trim(), email = document.getElementById("admEmail").value.trim(), channel = document.getElementById("admChannel").value;
+      const team = role === "Sup" ? "" : document.getElementById("admTeam").value;
+      if (!idCode || !name || !phone || !email) return;
+      if (users.some(u => u.phone === phone)) { alert("This phone number is already registered."); return; }
+      const newUser = {
+        id: "u_" + Date.now(), role, level: getLevelFromRole(role), name, idCode, phone, email, channel, team,
+        pass: "123456", status: "Active", approvalType: "NONE", stage1Status: "Approved", stage2Status: "Approved",
+        rejectReason: "", approvalNote: "Created by Admin", mustChangePass: true,
+        kpi: role === "SA" ? { leads: 0, calls: 0, deals: 0, target: 300, revenue: 0 } : null
+      };
+      users.unshift(newUser);
+      await saveUserToCloud(newUser);
+      closeModal("adminCreateModal"); renderUsersTable();
+    }
+
+    // ==================== CATEGORY LIST (ADMIN) ====================
+    function escapeJsStr(str) { return String(str).replace(/\\/g,"\\\\").replace(/'/g,"\\'"); }
+    function getCatalogCountLabel(cat) {
+      if (cat.type === "system_channel") return `${orgData.channels.length} item(s)`;
+      if (cat.type === "system_team") return `${orgData.channels.reduce((a,b)=>a+b.teams.length,0)} item(s)`;
+      return cat.type === "flat" ? `${(cat.items||[]).length} item(s)` : `${(cat.groups||[]).length} group(s)`;
+    }
+    function renderCatalogManager() {
+      document.getElementById("catalogSidebar").innerHTML = dynamicCatalogs.map(cat => `
+        <div class="cat-list-item ${cat.id===activeCatalogId?'active':''}" onclick="selectCatalog('${cat.id}')">
+          <div style="min-width:0;flex:1;"><div style="font-weight:700;font-size:13px;">${cat.name}</div><div style="font-size:11px;color:var(--text-muted);">${getCatalogCountLabel(cat)}</div></div>
+          <div class="cat-actions"><button class="btn btn-outline btn-xs" onclick="event.stopPropagation();renameCatalog('${cat.id}')">✎</button><button class="btn btn-danger btn-xs" onclick="event.stopPropagation();deleteCatalog('${cat.id}')">×</button></div>
+        </div>`).join("");
+      const cat = dynamicCatalogs.find(c => c.id === activeCatalogId) || dynamicCatalogs[0];
+      if (!cat) return;
+      document.getElementById("catalogDetailHeader").innerHTML = `<div><div style="font-weight:700;font-size:14px;">${cat.name}</div><div style="font-size:12px;color:var(--text-muted);">${cat.description||""}</div></div>`;
+      const body = document.getElementById("catalogDetailBody");
+      if (cat.type === "system_channel") {
+        body.innerHTML = `<div style="display:flex;gap:8px;margin-bottom:14px;"><input type="text" id="newChannelName" placeholder="New channel name..." /><button class="btn btn-primary btn-sm" onclick="addChannel()">+ Add</button></div>` +
+          orgData.channels.map((c,i) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;"><strong>${c.name}</strong><div style="display:flex;gap:6px;"><button class="btn btn-outline btn-xs" onclick="renameChannel(${i})">✎</button><button class="btn btn-danger btn-xs" onclick="removeChannel(${i})">×</button></div></div>`).join("");
+      } else if (cat.type === "system_team") {
+        body.innerHTML = `<div class="form-row" style="margin-bottom:14px;"><select id="orgChannelSelect">${orgData.channels.map(c=>`<option value="${c.name}">${c.name}</option>`).join("")}</select><div style="display:flex;gap:8px;"><input type="text" id="newTeamName" placeholder="New team name..." /><button class="btn btn-success btn-sm" onclick="addTeam()">+ Add</button></div></div>` +
+          orgData.channels.map(c => `<div class="sub-group-card"><div style="font-weight:700;color:var(--primary);margin-bottom:8px;">${c.name}</div><div style="display:flex;gap:7px;flex-wrap:wrap;">${c.teams.map((t,ti)=>`<span class="sub-chip">${t}<span class="del-x" onclick="removeTeam('${escapeJsStr(c.name)}',${ti})">×</span></span>`).join("")}</div></div>`).join("");
+      } else if (cat.type === "flat") {
+        body.innerHTML = `<div style="display:flex;gap:8px;margin-bottom:14px;"><input type="text" id="newFlatSubItem" placeholder="Add new item..." /><button class="btn btn-primary btn-sm" onclick="addFlatSubItem('${cat.id}')">+ Add</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;">${(cat.items||[]).map((item,i)=>`<span class="sub-chip">${item}<span class="del-x" onclick="removeFlatSubItem('${cat.id}',${i})">×</span></span>`).join("")}</div>`;
+      }
+    }
+    function selectCatalog(id) { activeCatalogId = id; renderCatalogManager(); }
+    async function confirmAddCatalog() {
+      const name = document.getElementById("newCatName").value.trim(), desc = document.getElementById("newCatDesc").value.trim(), type = document.getElementById("newCatType").value;
+      if (!name) return;
+      const nc = { id: "cat_"+Date.now(), name, description: desc, type, locked: false, items: type==="flat"?[]:undefined, groups: type==="grouped"?[]:undefined };
+      dynamicCatalogs.push(nc); activeCatalogId = nc.id;
+      await saveConfigToCloud();
+      closeModal("addCatalogModal"); renderCatalogManager();
+    }
+    function requestDeleteConfirm(msg, fn) { document.getElementById("deleteConfirmMessage").innerHTML = msg; pendingDeleteAction = fn; openModal("deleteConfirmModal"); }
+    function executeConfirmedDelete() { const fn = pendingDeleteAction; pendingDeleteAction = null; closeModal("deleteConfirmModal"); if (typeof fn === "function") fn(); }
+    async function renameCatalog(id) { const c = dynamicCatalogs.find(x=>x.id===id), n = prompt("Enter new category name:", c.name); if (n&&n.trim()) { c.name = n.trim(); await saveConfigToCloud(); renderCatalogManager(); } }
+    function deleteCatalog(id) { requestDeleteConfirm("Delete this category?", async () => { dynamicCatalogs = dynamicCatalogs.filter(x=>x.id!==id); activeCatalogId = dynamicCatalogs[0]?.id||""; await saveConfigToCloud(); renderCatalogManager(); }); }
+    async function addFlatSubItem(id) { const v = document.getElementById("newFlatSubItem").value.trim(), c = dynamicCatalogs.find(x=>x.id===id); if (v&&c) { c.items.push(v); await saveConfigToCloud(); } renderCatalogManager(); }
+    async function removeFlatSubItem(id, idx) { const c = dynamicCatalogs.find(x=>x.id===id); if (c) { c.items.splice(idx,1); await saveConfigToCloud(); } renderCatalogManager(); }
+    async function addChannel() { const n = document.getElementById("newChannelName").value.trim(); if (n) { orgData.channels.push({ name: n, teams: ["Default Team 01"] }); await saveConfigToCloud(); renderCatalogManager(); } }
+    async function renameChannel(i) { const n = prompt("Enter new channel name:", orgData.channels[i].name); if (n&&n.trim()) { orgData.channels[i].name = n.trim(); await saveConfigToCloud(); renderCatalogManager(); } }
+    async function removeChannel(i) { orgData.channels.splice(i,1); await saveConfigToCloud(); renderCatalogManager(); }
+    async function addTeam() { const cn = document.getElementById("orgChannelSelect").value, tn = document.getElementById("newTeamName").value.trim(), ch = orgData.channels.find(c=>c.name===cn); if (tn&&ch) { ch.teams.push(tn); await saveConfigToCloud(); } renderCatalogManager(); }
+    async function removeTeam(cn, ti) { const ch = orgData.channels.find(c=>c.name===cn); if (ch) { ch.teams.splice(ti,1); await saveConfigToCloud(); } renderCatalogManager(); }
+
+    // ==================== MODALS & ANTI-CAPTURE ====================
+    function openModal(id) {
+      if (id === "adminCreateModal") { populateChannelsSelect("admChannel"); populateAdmTeams(); onAdmRoleChange(); }
+      document.getElementById(id).classList.add("open");
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    function isMobileDevice() {
+      const ua = /Android|iPhone|iPad|iPod|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+      const standalone = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches;
+      const smallTouch = window.innerWidth <= 900 && ("ontouchstart" in window || navigator.maxTouchPoints > 0);
+      return ua || standalone || smallTouch;
+    }
+    function shouldProtectScreen() { return !!(currentUser && currentUser.role !== "Admin" && isMobileDevice()); }
+    function renderWatermark() {
+      const wm = document.getElementById("antiCaptureWatermark");
+      if (!wm || !shouldProtectScreen()) { if (wm) wm.innerHTML = ""; return; }
+      const now = new Date();
+      const stamp = `${now.toLocaleDateString("en-GB")} ${now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
+      const label = `${currentUser.idCode} • ${currentUser.name} • ${currentUser.phone}<br/>${stamp}`;
+      wm.innerHTML = `<div class="wm-grid">${Array.from({ length: 24 }, () => `<div class="wm-item">${label}</div>`).join("")}</div>`;
+    }
+    function applyMobileProtection() {
+      const protect = shouldProtectScreen();
+      document.body.classList.toggle("mobile-protected", protect);
+      if (!protect) { document.body.classList.remove("screen-blurred"); document.getElementById("privacyShield").classList.remove("show"); }
+      renderWatermark();
+    }
+    document.addEventListener("contextmenu", e => { if (shouldProtectScreen()) e.preventDefault(); });
+    document.addEventListener("copy", e => { if (shouldProtectScreen()) e.preventDefault(); });
+    document.addEventListener("dragstart", e => { if (shouldProtectScreen()) e.preventDefault(); });
+    document.addEventListener("visibilitychange", () => {
+      const shield = document.getElementById("privacyShield");
+      if (shouldProtectScreen() && document.hidden) { document.body.classList.add("screen-blurred"); shield.classList.add("show"); }
+      else { document.body.classList.remove("screen-blurred"); shield.classList.remove("show"); }
+    });
+    window.addEventListener("resize", applyMobileProtection);
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const tlDay = document.getElementById("tlPerfDayFilter");
+      if (tlDay) tlDay.value = TODAY_DATE;
+      const csMonth = document.getElementById("tlCsMonthFilter");
+      if (csMonth) csMonth.value = CURRENT_MONTH;
+
+      populateChannelsSelect("regChannel");
+      populateRegTeams();
+      onRegRoleChange();
+      updateNotifications();
+      loadAllFromCloud(false);
+    });
+  </script>
+</body>
+</html>
