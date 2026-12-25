@@ -277,7 +277,26 @@
     .nav-pill-right { margin-left: auto; }
 
     /* Tables */
-    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%; }
+    .table-wrap {
+      display: block; overflow-x: scroll; -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y; width: 100%; max-width: 100%;
+      padding-bottom: 6px; scrollbar-width: thin; scrollbar-color: #94a3b8 #e2e8f0;
+    }
+    .table-wrap::-webkit-scrollbar,
+    .sa-daily-wrap::-webkit-scrollbar,
+    .tl-sa-detail-scroll::-webkit-scrollbar {
+      height: 8px; width: 8px; -webkit-appearance: none;
+    }
+    .table-wrap::-webkit-scrollbar-track,
+    .sa-daily-wrap::-webkit-scrollbar-track,
+    .tl-sa-detail-scroll::-webkit-scrollbar-track {
+      background: #e2e8f0; border-radius: 99px;
+    }
+    .table-wrap::-webkit-scrollbar-thumb,
+    .sa-daily-wrap::-webkit-scrollbar-thumb,
+    .tl-sa-detail-scroll::-webkit-scrollbar-thumb {
+      background: #64748b; border-radius: 99px; border: 1px solid #e2e8f0;
+    }
     table { width: 100%; border-collapse: collapse; font-size: var(--fs-table); font-variant-numeric: tabular-nums; }
     th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--tbl-row-border); vertical-align: middle; }
     th {
@@ -359,7 +378,12 @@
     }
     .sa-daily-fit-table th.item-col, .sa-daily-fit-table td.item-col { min-width: 88px; text-align: left; padding: 4px 6px; }
     .sa-daily-fit-table th.mtd-col, .sa-daily-fit-table td.mtd-col { min-width: 62px; text-align: right; padding: 4px 6px; }
-    .sa-daily-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%; border-radius: 6px; }
+    .sa-daily-wrap {
+      display: block; overflow-x: scroll; -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y; width: 100%; max-width: 100%;
+      border-radius: 6px; padding-bottom: 6px;
+      scrollbar-width: thin; scrollbar-color: #94a3b8 #e2e8f0;
+    }
 
     .tl-sa-detail-scroll {
       max-height: 320px; overflow-y: auto; overflow-x: auto;
@@ -655,6 +679,29 @@
       }
       .sup-2m-table { font-size: 11px; }
       .sup-2m-table th, .sup-2m-table td { padding: 5px 6px; font-size: 11px; }
+      /* Pin Team Name column when scrolling Report 2 horizontally on mobile */
+      .sup-2m-table th.col-left,
+      .sup-2m-table td.team-cell,
+      .sup-2m-table tr.sa-grand td.col-left {
+        position: sticky; left: 0; z-index: 2;
+        border-right: 1.5px solid #94a3b8;
+        box-shadow: 2px 0 6px rgba(15, 23, 42, 0.08);
+      }
+      .sup-2m-table th.col-left { background: var(--tbl-head-bg); z-index: 3; }
+      .sup-2m-table td.team-cell { background: #fff; }
+      .sup-2m-table tr.sa-grand td.col-left { background: var(--tbl-grand-bg); }
+      /* Subtle mobile swipe indicator below/above horizontal scroll tables */
+      .sa-daily-wrap::before,
+      #viewSupPerf .table-wrap::before,
+      #viewSaPerf .table-wrap::before,
+      #viewTlPerf .table-wrap::before {
+        content: "← Vuốt ngang / kéo thanh trượt để xem đầy đủ →";
+        display: block; font-size: 10.5px; font-weight: 600;
+        color: #1d4ed8; background: #eff6ff;
+        padding: 4px 8px; border-radius: 5px 5px 0 0;
+        border: 1px dashed #93c5fd; border-bottom: none;
+        text-align: center; position: sticky; left: 0;
+      }
       .sa-table th, .sa-table td { padding: 5px 7px; font-size: 11px; }
 
       /* Backup stats 2-col on mobile */
