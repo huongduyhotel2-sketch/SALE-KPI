@@ -1,0 +1,3512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Sales Performance Management System</title>
+  <style>
+    :root {
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --fs-base: 13px;
+      --fs-sm: 12px;
+      --fs-xs: 11px;
+      --fs-table: 12px;
+      --fs-table-compact: 10.5px;
+      --fs-title: 14px;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-light: #eff6ff;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --info: #0284c7;
+      --info-bg: #f0f9ff;
+      --tbl-head-bg: #fff2cc;
+      --tbl-grand-bg: #fff2cc;
+      --tbl-prev-bg: #fce4d6;
+      --tbl-pct-bg: #e2efda;
+      --tbl-today-bg: #eff6ff;
+      --tbl-today-head: #dbeafe;
+      --tbl-weekend-bg: #fef2f2;
+      --tbl-weekend-head: #fee2e2;
+      --tbl-border: #cbd5e1;
+      --tbl-row-border: #e2e8f0;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body, button, input, select, textarea, table, th, td {
+      font-family: var(--font-sans);
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-size: var(--fs-base);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    .topbar {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: #38bdf8;
+      flex-shrink: 0;
+      letter-spacing: 0.5px;
+    }
+    .brand-title { font-size: 14.5px; font-weight: 800; line-height: 1.3; letter-spacing: 0.2px; }
+    .brand-sub { font-size: 11.5px; color: #cbd5e1; font-style: italic; margin-top: 1px; }
+
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: var(--fs-base);
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover:not(:disabled) { background: #047857; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-warning:hover:not(:disabled) { background: #b45309; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover:not(:disabled) { background: #b91c1c; }
+    .btn-info { background: var(--info); color: #fff; }
+    .btn-info:hover:not(:disabled) { background: #0369a1; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover:not(:disabled) { background: var(--surface-2); }
+    .btn-ghost-light {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .btn-ghost-light:hover { background: rgba(255, 255, 255, 0.22); }
+    .btn-sm { padding: 5px 10px; font-size: var(--fs-sm); border-radius: 6px; }
+    .btn-xs { padding: 4px 8px; font-size: var(--fs-xs); border-radius: 6px; }
+
+    /* User Profile Pill in Topbar */
+    .user-chip-wrap { position: relative; }
+    .user-chip {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: var(--fs-base);
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .user-chip:hover { background: rgba(255, 255, 255, 0.22); }
+    .user-menu-dropdown {
+      position: absolute;
+      right: 0;
+      top: 42px;
+      width: 220px;
+      background: #fff;
+      color: var(--text);
+      border-radius: 10px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--border);
+      z-index: 210;
+      display: none;
+      overflow: hidden;
+    }
+    .user-menu-dropdown.open { display: block; }
+    .user-menu-item {
+      width: 100%;
+      text-align: left;
+      padding: 10px 14px;
+      background: none;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      font-size: var(--fs-base);
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .user-menu-item:last-child { border-bottom: none; }
+    .user-menu-item:hover { background: var(--surface-2); color: var(--primary); }
+
+    /* Bell Notification */
+    .bell-wrap { position: relative; }
+    .bell-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .bell-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background: #ef4444;
+      color: #fff;
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      min-width: 19px;
+      height: 19px;
+      border-radius: 99px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+      border: 2px solid #0f172a;
+      animation: pulse 1.6s infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.14); }
+      100% { transform: scale(1); }
+    }
+    .notif-dropdown {
+      position: absolute;
+      right: 0;
+      top: 46px;
+      width: 360px;
+      max-width: 92vw;
+      background: #fff;
+      color: var(--text);
+      border-radius: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--border);
+      z-index: 200;
+      display: none;
+      overflow: hidden;
+    }
+    .notif-dropdown.open { display: block; }
+    .notif-head {
+      padding: 12px 14px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+      font-size: var(--fs-base);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .notif-list { max-height: 360px; overflow-y: auto; }
+    .notif-item {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: var(--fs-sm);
+    }
+    .notif-item:last-child { border-bottom: none; }
+
+    /* Top Urgent Alert Banner */
+    .urgent-banner {
+      background: linear-gradient(90deg, #dc2626 0%, #ea580c 100%);
+      color: #fff;
+      padding: 10px 20px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: var(--fs-base);
+      font-weight: 500;
+    }
+    .urgent-banner.show { display: flex; }
+
+    /* Container */
+    .container {
+      max-width: 1400px;
+      margin: 18px auto;
+      padding: 0 16px 40px;
+    }
+
+    /* Auth Layout */
+    .auth-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 22px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .auth-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .card-body { padding: 18px 20px; }
+    .card-header {
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Auth Tabs */
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+    .auth-tab {
+      padding: 13px 8px;
+      text-align: center;
+      font-size: var(--fs-base);
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+    }
+    .auth-tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background: #fff;
+    }
+
+    /* Forms */
+    .form-group { margin-bottom: 14px; position: relative; }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 520px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+    label {
+      display: block;
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      font-size: var(--fs-base);
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    /* Phone Filter Suggestions */
+    .phone-suggestions {
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: #fff;
+      margin-top: 4px;
+      max-height: 170px;
+      overflow-y: auto;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+    }
+    .phone-sug-item {
+      padding: 8px 12px;
+      font-size: var(--fs-sm);
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .phone-sug-item:last-child { border-bottom: none; }
+    .phone-sug-item:hover { background: var(--primary-light); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-active { background: var(--success-bg); color: var(--success); border: 1px solid #a7f3d0; }
+    .badge-pending { background: var(--warning-bg); color: var(--warning); border: 1px solid #fde68a; }
+    .badge-waiting { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+    .badge-rejected { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
+    .badge-deactive { background: #e2e8f0; color: #334155; border: 1px solid #cbd5e1; }
+    .badge-role { background: var(--primary-light); color: var(--primary); border: 1px solid #bfdbfe; }
+    .badge-info { background: var(--info-bg); color: var(--info); border: 1px solid #bae6fd; }
+
+    .action-stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      min-width: 120px;
+    }
+
+    /* Demo Cards */
+    .demo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 500px) {
+      .demo-grid { grid-template-columns: 1fr; }
+    }
+    .demo-btn {
+      text-align: left;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.15s;
+    }
+    .demo-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    .demo-count {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: #ef4444;
+      color: #fff;
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 99px;
+    }
+
+    /* Dashboard Navigation */
+    .nav-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+    .nav-pill {
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: var(--fs-base);
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .nav-pill:hover {
+      border-color: #93c5fd;
+      color: var(--primary);
+    }
+    .nav-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* ==================== UNIFIED TABLE & REPORT STYLING ==================== */
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--fs-table);
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      padding: 7px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--tbl-row-border);
+      vertical-align: middle;
+    }
+    th {
+      background: var(--tbl-head-bg);
+      font-weight: 700;
+      color: var(--text);
+      font-size: var(--fs-sm);
+      white-space: nowrap;
+      border-top: 1px solid var(--tbl-border);
+      border-bottom: 1px solid var(--tbl-border);
+    }
+    tbody tr:hover { background: #f8fafc; }
+
+    /* Compact Cards & Excel-Style Report Tables */
+    .sa-card {
+      background: #fff;
+      border: 1px solid var(--tbl-border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .sa-grid-form-table {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      .sa-grid-form-table { grid-template-columns: 1fr; }
+    }
+    .sa-title {
+      font-size: var(--fs-title);
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text);
+      margin-bottom: 8px;
+      letter-spacing: 0.25px;
+    }
+    .sa-subline {
+      font-size: var(--fs-base);
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 12px;
+    }
+    .sa-kv-form { display: grid; gap: 8px; }
+    .sa-kv-row {
+      display: grid;
+      grid-template-columns: 138px 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+    .sa-kv-row label {
+      margin: 0;
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      color: #1e293b;
+    }
+    .sa-kv-row input,
+    .sa-kv-row select {
+      padding: 6px 9px;
+      font-size: var(--fs-sm);
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+    }
+    .sa-ref-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr 1fr;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .sa-ref-grid input,
+    .sa-ref-grid select {
+      padding: 6px 8px;
+      font-size: var(--fs-sm);
+      border-radius: 5px;
+    }
+    .sa-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--fs-table);
+      font-variant-numeric: tabular-nums;
+    }
+    .sa-table th {
+      background: var(--tbl-head-bg);
+      color: var(--text);
+      font-weight: 700;
+      font-size: var(--fs-sm);
+      text-transform: none;
+      border: 1px solid var(--tbl-border);
+      padding: 6px 8px;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    .sa-table td {
+      border: 1px solid var(--tbl-row-border);
+      padding: 6px 8px;
+      color: var(--text);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    .sa-table tbody tr:hover { background: #f8fafc; }
+    .sa-table tr.sa-grand td {
+      background: var(--tbl-grand-bg);
+      font-weight: 800;
+      border-top: 1.5px solid #94a3b8;
+      border-bottom: 1.5px solid #94a3b8;
+    }
+    .sa-table td.num,
+    .sa-table th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .sa-table td.item-col,
+    .sa-table th.item-col {
+      position: sticky;
+      left: 0;
+      background: #fff;
+      font-weight: 600;
+      z-index: 1;
+      border-right: 1px solid var(--tbl-border);
+    }
+    .sa-table th.item-col {
+      background: var(--tbl-head-bg);
+      z-index: 2;
+    }
+    .sa-table tr.sa-grand td.item-col {
+      background: var(--tbl-grand-bg);
+      font-weight: 800;
+    }
+    .sa-action-link {
+      background: none;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      color: var(--primary);
+      cursor: pointer;
+    }
+    .sa-action-link:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+    .sa-perf-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .sa-perf-section-label {
+      font-size: var(--fs-sm);
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .sa-table th.mtd-col,
+    .sa-table td.mtd-col {
+      position: sticky;
+      right: 0;
+      z-index: 1;
+      border-left: 2px solid var(--tbl-border);
+      background: #fffbeb;
+      font-weight: 700;
+    }
+    .sa-table th.mtd-col {
+      background: var(--tbl-head-bg);
+      z-index: 2;
+    }
+    .sa-table tr.sa-grand td.mtd-col {
+      background: var(--tbl-grand-bg);
+      font-weight: 800;
+    }
+    .sa-table th.today-col {
+      background: var(--tbl-today-head);
+      color: #1e40af;
+    }
+    .sa-table td.today-col { background: var(--tbl-today-bg); }
+    .sa-table tr.sa-grand td.today-col { background: #fde68a; }
+    .sa-table th.weekend-col {
+      background: var(--tbl-weekend-head);
+      color: #991b1b;
+    }
+    .sa-table td.weekend-col { background: var(--tbl-weekend-bg); }
+    .sa-table tr.sa-grand td.weekend-col { background: #fecaca; }
+
+    /* Daily Matrix (31 days + MTD) */
+    .sa-daily-fit-table {
+      width: 100%;
+      table-layout: auto;
+      font-size: var(--fs-table-compact);
+      min-width: 1180px;
+    }
+    .sa-daily-fit-table th,
+    .sa-daily-fit-table td {
+      padding: 4px 4px;
+      text-align: right;
+      font-size: var(--fs-table-compact);
+      white-space: nowrap;
+    }
+    .sa-daily-fit-table th.num,
+    .sa-daily-fit-table td.num { text-align: right; }
+    .sa-daily-fit-table th.item-col,
+    .sa-daily-fit-table td.item-col {
+      min-width: 78px;
+      text-align: left;
+      padding: 4px 6px;
+    }
+    .sa-daily-fit-table th.mtd-col,
+    .sa-daily-fit-table td.mtd-col {
+      min-width: 62px;
+      text-align: right;
+      padding: 4px 6px;
+    }
+    .sa-daily-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      width: 100%;
+    }
+    .tl-sa-detail-scroll {
+      max-height: 320px;
+      overflow-y: auto;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--tbl-border);
+      border-radius: 6px;
+    }
+    .tl-sa-detail-scroll table {
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+    .tl-sa-detail-scroll thead th {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      background: var(--tbl-head-bg);
+      box-shadow: inset 0 -1px 0 #94a3b8;
+    }
+    .tl-sa-detail-scroll tbody tr.sa-grand td {
+      position: sticky;
+      bottom: 0;
+      z-index: 2;
+      background: var(--tbl-grand-bg);
+      box-shadow: inset 0 1px 0 #94a3b8;
+    }
+    .sa-search-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .sa-search-row label {
+      margin: 0;
+      font-size: var(--fs-base);
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .sa-search-row input,
+    .sa-search-row select {
+      width: auto;
+      min-width: 170px;
+      padding: 6px 10px;
+      border: 1px solid #94a3b8;
+      border-radius: 5px;
+      font-size: var(--fs-base);
+    }
+    .tl-filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .tl-filter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tl-filter-group label {
+      margin: 0;
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      color: #334155;
+      white-space: nowrap;
+    }
+    .tl-filter-group input,
+    .tl-filter-group select {
+      width: auto;
+      padding: 5px 9px;
+      font-size: var(--fs-sm);
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+    }
+
+    /* Dynamic Catalog Layout */
+    .catalog-layout {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .catalog-layout { grid-template-columns: 1fr; }
+    }
+    .cat-list-item {
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface-2);
+      margin-bottom: 8px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s;
+    }
+    .cat-list-item:hover { border-color: #93c5fd; background: var(--primary-light); }
+    .cat-list-item.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.12);
+    }
+    .sub-group-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px;
+      background: var(--surface-2);
+      margin-bottom: 12px;
+    }
+    .sub-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      color: #1e293b;
+    }
+    .sub-chip .del-x { cursor: pointer; color: var(--danger); font-weight: 800; padding: 0 2px; }
+    .cat-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+
+    .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 300;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 14px 18px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      font-size: var(--fs-title);
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-body { padding: 18px; max-height: 75vh; overflow-y: auto; }
+    .modal-foot {
+      padding: 12px 18px;
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .alert-inline { padding: 8px 11px; border-radius: 7px; font-size: var(--fs-sm); margin-bottom: 10px; }
+    .alert-danger { background: var(--danger-bg); color: #991b1b; border: 1px solid #fecaca; }
+    .alert-warning { background: var(--warning-bg); color: #92400e; border: 1px solid #fde68a; }
+    .alert-success { background: var(--success-bg); color: #065f46; border: 1px solid #a7f3d0; }
+    .alert-info { background: var(--primary-light); color: #1e40af; border: 1px solid #bfdbfe; }
+    .hidden { display: none !important; }
+
+    /* ==================== SUPERVISOR & ADMIN PERFORMANCE BY CHANNELS ==================== */
+    .sup-team-select {
+      width: 100%;
+      min-width: 112px;
+      padding: 3px 4px;
+      font-size: var(--fs-table-compact);
+      font-weight: 700;
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .admin-channel-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding: 8px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--tbl-border);
+      border-radius: 8px;
+    }
+    .admin-channel-bar label {
+      margin: 0;
+      font-size: var(--fs-sm);
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .admin-channel-bar select {
+      width: auto;
+      min-width: 240px;
+      padding: 6px 10px;
+      font-size: var(--fs-base);
+      font-weight: 600;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+    }
+    .sa-daily-fit-table.sup-daily-fit th.item-col,
+    .sa-daily-fit-table.sup-daily-fit td.item-col {
+      min-width: 124px;
+      text-align: left;
+      padding: 4px 6px;
+    }
+    .sup-2m-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--fs-table);
+      border: 1.5px solid var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .sup-2m-table th {
+      background: var(--tbl-head-bg);
+      color: var(--text);
+      font-weight: 700;
+      font-size: var(--fs-sm);
+      border: 1px solid #94a3b8;
+      padding: 6px 8px;
+      white-space: nowrap;
+      text-align: right;
+    }
+    .sup-2m-table th.col-left,
+    .sup-2m-table td.col-left { text-align: left; }
+    .sup-2m-table td {
+      border: 1px solid var(--tbl-border);
+      padding: 6px 8px;
+      color: var(--text);
+      white-space: nowrap;
+      text-align: right;
+    }
+    .sup-2m-table td.team-cell {
+      text-align: left;
+      font-weight: 700;
+    }
+    .sup-2m-table td.col-prev { background: var(--tbl-prev-bg); }
+    .sup-2m-table td.col-pct { background: var(--tbl-pct-bg); font-weight: 600; }
+    .sup-2m-table tr.sa-grand td {
+      background: var(--tbl-grand-bg);
+      font-weight: 800;
+      border-top: 1.5px solid var(--text);
+      border-bottom: 1.5px solid var(--text);
+    }
+    .sup-2m-table tr.sa-grand td.col-prev { background: var(--tbl-prev-bg); }
+    .sup-2m-table tr.sa-grand td.col-pct { background: var(--tbl-pct-bg); }
+    .sup-2m-table tbody tr:hover td { filter: brightness(0.97); }
+
+    /* ==================== BACKUP DATA VIEW (ADMIN) ==================== */
+    .backup-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-top: 14px;
+    }
+    @media (max-width: 820px) {
+      .backup-grid { grid-template-columns: 1fr; }
+    }
+    .backup-panel {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      background: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .backup-panel h4 {
+      font-size: var(--fs-title);
+      font-weight: 800;
+      color: var(--text);
+    }
+    .backup-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .backup-stat-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .backup-stat-label {
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .backup-stat-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==================== MOBILE ANTI-CAPTURE (SA / TL / Sup) ==================== */
+    body.mobile-protected {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    body.mobile-protected input,
+    body.mobile-protected textarea,
+    body.mobile-protected select {
+      -webkit-user-select: text;
+      user-select: text;
+    }
+    body.mobile-protected.screen-blurred .topbar,
+    body.mobile-protected.screen-blurred .urgent-banner,
+    body.mobile-protected.screen-blurred .container {
+      filter: blur(18px);
+      pointer-events: none;
+    }
+    #antiCaptureWatermark {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 900;
+      overflow: hidden;
+      display: none;
+      opacity: 0.13;
+    }
+    body.mobile-protected #antiCaptureWatermark { display: block; }
+    .wm-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 48px 16px;
+      transform: rotate(-24deg) scale(1.25);
+      width: 140%;
+      margin-left: -20%;
+      margin-top: -10%;
+    }
+    .wm-item {
+      font-size: var(--fs-xs);
+      font-weight: 800;
+      color: var(--text);
+      text-align: center;
+      white-space: nowrap;
+      letter-spacing: 0.4px;
+    }
+    #privacyShield {
+      position: fixed;
+      inset: 0;
+      background: #0f172a;
+      color: #fff;
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+    #privacyShield.show { display: flex; }
+    @media print {
+      body.mobile-protected * { display: none !important; }
+      body.mobile-protected::before {
+        content: "Internal content - Printing or screenshots are not permitted.";
+        display: block;
+        padding: 40px;
+        font-size: 18px;
+        font-weight: 700;
+        color: #dc2626;
+        text-align: center;
+      }
+    }
+
+    /* Mobile Refinements */
+    @media (max-width: 640px) {
+      .topbar { padding: 10px 12px; }
+      .brand-title { font-size: 13px; }
+      .brand-sub { font-size: 10.5px; }
+      .container { margin: 12px auto; padding: 0 10px 32px; }
+      .sa-card { padding: 12px; }
+      .sa-kv-row { grid-template-columns: 1fr; gap: 4px; }
+      .sa-ref-grid { grid-template-columns: 1fr; }
+      .nav-pills { gap: 6px; }
+      .nav-pill { padding: 6px 10px; font-size: var(--fs-sm); }
+      .sa-search-row input, .sa-search-row select { width: 100%; min-width: 0; }
+      .admin-channel-bar select { width: 100%; min-width: 0; }
+      .filter-bar input { width: 100% !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- MOBILE ANTI-CAPTURE WATERMARK & PRIVACY SHIELD (SA / TL / Sup) -->
+  <div id="antiCaptureWatermark" aria-hidden="true"></div>
+  <div id="privacyShield">
+    <div style="font-size:40px;margin-bottom:12px;">🔒</div>
+    <div style="font-size:16px;font-weight:800;margin-bottom:6px;">Protected Internal Content</div>
+    <div style="font-size:13px;color:#cbd5e1;max-width:320px;">Screenshots and external sharing on mobile devices are restricted for SA / TL / Sup accounts.</div>
+  </div>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">KPI</div>
+      <div>
+        <div class="brand-title">SALES PERFORMANCE MANAGEMENT SYSTEM</div>
+        <div class="brand-sub">Internal Use Only</div>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="btn btn-ghost-light btn-sm" onclick="openModal('pwaModal')">📱 Install App</button>
+
+      <div class="bell-wrap" id="bellContainer">
+        <button class="bell-btn" onclick="toggleNotif()" title="Approval Notifications">
+          🔔
+          <span class="bell-badge" id="bellCount">0</span>
+        </button>
+        <div class="notif-dropdown" id="notifDropdown">
+          <div class="notif-head">
+            <span>Account Approval Notifications</span>
+            <span class="badge badge-pending" id="notifHeadCount">0 pending</span>
+          </div>
+          <div class="notif-list" id="notifList"></div>
+        </div>
+      </div>
+
+      <div id="userHeaderInfo" class="hidden" style="display:flex;align-items:center;gap:8px;">
+        <div class="user-chip-wrap">
+          <button type="button" class="user-chip" onclick="toggleUserMenu()" title="Account Options & Change Password">
+            <span id="headerUserLabel"></span>
+            <span style="font-size:10px;opacity:0.85;">▼</span>
+          </button>
+          <div class="user-menu-dropdown" id="userMenuDropdown">
+            <button type="button" class="user-menu-item" onclick="openChangePassModal()">🔑 Change Password</button>
+            <button type="button" class="user-menu-item" style="color:var(--danger);" onclick="logout()">🚪 Sign Out</button>
+          </div>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="logout()">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="urgent-banner" id="urgentBanner">
+    <div id="urgentBannerText">⚠️ New account registration requests are awaiting approval.</div>
+    <button class="btn btn-sm" style="background:#fff;color:#dc2626;" onclick="handleBannerAction()">Review &amp; Approve →</button>
+  </div>
+
+  <main class="container">
+    <!-- ==================== VIEW 1: AUTH ==================== -->
+    <section id="authSection" class="auth-grid">
+      <div class="card">
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Sign In</button>
+          <button class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">Register</button>
+          <button class="auth-tab" id="tabForgot" onclick="switchAuthTab('forgot')">Forgot Password</button>
+        </div>
+
+        <div class="card-body" id="paneLogin">
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" id="loginPhone" placeholder="Enter phone number to search & check status..." oninput="onLoginPhoneInput()" autocomplete="off" />
+            <div id="phoneFilterList" class="phone-suggestions hidden"></div>
+          </div>
+          <div id="phoneStatusPreview" class="hidden"></div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="loginPass" placeholder="Enter password..." value="123456" />
+          </div>
+          <div id="loginFeedback"></div>
+          <button class="btn btn-primary" style="width:100%;padding:10px;" onclick="handleLogin()">Sign In</button>
+        </div>
+
+        <div class="card-body hidden" id="paneRegister">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Role *</label>
+              <select id="regRole" onchange="onRegRoleChange()">
+                <option value="SA">Level 4 - Sale Agent (SA)</option>
+                <option value="TL">Level 3 - Team Leader (TL)</option>
+                <option value="Sup">Level 2 - Supervisor (Sup)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>ID Code *</label>
+              <input type="text" id="regIdCode" placeholder="e.g., SA-109" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" id="regName" placeholder="e.g., Nguyen Van An" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Phone Number (Login ID) *</label>
+              <input type="tel" id="regPhone" placeholder="e.g., 0905123456" />
+            </div>
+            <div class="form-group">
+              <label>Personal Email *</label>
+              <input type="email" id="regEmail" placeholder="e.g., nguyenvanan@gmail.com" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Channel Name *</label>
+              <select id="regChannel" onchange="populateRegTeams()"></select>
+            </div>
+            <div class="form-group" id="regTeamGroup">
+              <label>Team Name *</label>
+              <select id="regTeam"></select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Password *</label>
+            <input type="password" id="regPass" placeholder="Create password (min. 6 characters)" value="123456" />
+          </div>
+          <div id="regFeedback"></div>
+          <button class="btn btn-success" style="width:100%;padding:10px;" onclick="handleRegister()">Submit Registration for Approval</button>
+        </div>
+
+        <div class="card-body hidden" id="paneForgot">
+          <div class="alert-inline alert-info">
+            Please enter your registered <strong>Phone Number</strong>, <strong>ID Code</strong>, and <strong>Personal Email</strong>.
+          </div>
+          <div class="form-group">
+            <label>Registered Phone Number *</label>
+            <input type="tel" id="forgotPhone" placeholder="Enter phone number..." />
+          </div>
+          <div class="form-group">
+            <label>ID Code *</label>
+            <input type="text" id="forgotIdCode" placeholder="e.g., SA-501" />
+          </div>
+          <div class="form-group">
+            <label>Registered Email *</label>
+            <input type="email" id="forgotEmail" placeholder="e.g., nguyenvanan@gmail.com" />
+          </div>
+          <div id="forgotFeedback"></div>
+          <button class="btn btn-primary" style="width:100%;padding:10px;" onclick="handleForgotPass()">Verify &amp; Generate Temporary Password</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div style="font-weight:700;font-size:14px;">Quick-Access Demo Accounts (Review Build - Remove Before Go-Live)</div>
+            <div style="font-size:12px;color:var(--text-muted);">Default password: <strong>123456</strong></div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="demo-grid" id="demoAccountsGrid"></div>
+          <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);font-size:12px;color:#334155;">
+            <div style="font-weight:700;margin-bottom:6px;">Role-Based Navigation Overview:</div>
+            <ul style="padding-left:18px;display:grid;gap:5px;">
+              <li><strong>Admin (Lv1):</strong> <em>Performance by Channels</em> → <em>Cross-Sell Records (Xsell)</em> → <em>Customer Search</em> → <em>User Management &amp; Approval</em> → <em>Category List</em> → <em>Backup &amp; Restore</em>.</li>
+              <li><strong>Supervisor (Lv2):</strong> Channel daily performance matrix &amp; 2-month comparison, plus Team Leader approvals.</li>
+              <li><strong>Team Leader (Lv3):</strong> Team performance, Xsell records, Customer search, and Sale Agent approvals.</li>
+              <li><strong>Sale Agent (Lv4):</strong> Daily sales entry, Cash Loan cross-sell logging, personal KPI tracking, and customer lookup.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: DASHBOARD ==================== -->
+    <section id="appSection" class="hidden">
+      <div class="nav-pills" id="dashboardNav"></div>
+
+      <!-- ==================== SA VIEW 1: DAILY SALES UPDATE ==================== -->
+      <div id="viewSaSales" class="hidden">
+        <div class="sa-grid-form-table">
+          <div class="sa-card">
+            <div class="sa-title" id="saSalesFormTitle">DAILY SALES ENTRY</div>
+            <input type="hidden" id="saDsEditId" value="" />
+            <div class="sa-kv-form">
+              <div class="sa-kv-row"><label>Customer Name:</label><input type="text" id="saDsCustName" placeholder="e.g., Nguyen Minh Tuan" /></div>
+              <div class="sa-kv-row"><label>Product:</label><select id="saDsProduct"></select></div>
+              <div class="sa-kv-row"><label>Agreement No.:</label><input type="text" id="saDsContractNo" placeholder="e.g., 1005215264" /></div>
+              <div class="sa-kv-row"><label>Mobile Phone:</label><input type="tel" id="saDsCustPhone" placeholder="e.g., 0905222556" /></div>
+              <div class="sa-kv-row"><label>Volume (M VND):</label><input type="number" id="saDsAmount" min="0" step="0.1" placeholder="e.g., 102.5" style="text-align:right;" /></div>
+              <div>
+                <label style="font-size:12px;font-weight:600;color:#1e293b;margin-bottom:4px;">Reference Contact:</label>
+                <div class="sa-ref-grid">
+                  <select id="saDsRelType">
+                    <option value="Parent">Parent</option>
+                    <option value="Spouse">Spouse</option>
+                    <option value="Sibling">Sibling</option>
+                    <option value="Colleague">Colleague</option>
+                    <option value="Friend">Friend</option>
+                    <option value="Other">Other</option>
+                  </select>
+                  <input type="text" id="saDsRelName" placeholder="Full Name" />
+                  <input type="tel" id="saDsRelPhone" placeholder="Phone" />
+                </div>
+              </div>
+            </div>
+            <div id="saDsFeedback" style="margin-top:10px;"></div>
+            <div style="display:flex;gap:8px;margin-top:12px;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="submitSaSale()" id="saDsSubmitBtn">Save Entry</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="resetSaSaleForm()">Cancel</button>
+            </div>
+          </div>
+
+          <div class="sa-card">
+            <div class="sa-title">TODAY'S CUSTOMER SALES LIST</div>
+            <div class="table-wrap">
+              <table class="sa-table">
+                <thead>
+                  <tr>
+                    <th>Date</th><th>Time</th><th>Product</th><th>Client Name</th><th>Agreement No.</th>
+                    <th>Mobile</th><th class="num">Volume</th><th>Ref. Relation</th><th>Ref. Name</th><th>Ref. Phone</th><th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="saDsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== SA VIEW 2: DAILY CROSS-SELL ENTRY ==================== -->
+      <div id="viewSaCross" class="hidden">
+        <div class="sa-grid-form-table">
+          <div class="sa-card">
+            <div class="sa-title" id="saCrossFormTitle">DAILY CASH LOAN CROSS-SELL ENTRY</div>
+            <input type="hidden" id="saCsEditId" value="" />
+            <div class="sa-kv-form">
+              <div class="sa-kv-row"><label>Customer Name:</label><input type="text" id="saCsCustName" placeholder="e.g., Nguyen Minh Tuan" /></div>
+              <div class="sa-kv-row"><label>Agreement No.:</label><input type="text" id="saCsOldContract" placeholder="e.g., 1005215264" /></div>
+              <div class="sa-kv-row"><label>Mobile Phone:</label><input type="tel" id="saCsCustPhone" placeholder="e.g., 0905222556" /></div>
+              <div class="sa-kv-row">
+                <label>Call Status:</label>
+                <select id="saCsStatus">
+                  <option value="Answered - Considering">Answered - Considering</option>
+                  <option value="Interested - Processing">Interested - Processing</option>
+                  <option value="Answered - Not Interested">Answered - Not Interested</option>
+                  <option value="No Answer">No Answer</option>
+                </select>
+              </div>
+            </div>
+            <div id="saCsFeedback" style="margin-top:10px;"></div>
+            <div style="display:flex;gap:8px;margin-top:12px;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="submitSaCross()" id="saCsSubmitBtn">Save Call Log</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="resetSaCrossForm()">Cancel</button>
+            </div>
+          </div>
+
+          <div class="sa-card">
+            <div class="sa-title">TODAY'S CROSS-SELL CALL LIST</div>
+            <div class="table-wrap">
+              <table class="sa-table">
+                <thead>
+                  <tr><th>Date</th><th>Time</th><th>Client Name</th><th>Agreement No.</th><th>Mobile</th><th>Status</th><th>Action</th></tr>
+                </thead>
+                <tbody id="saCsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== SA VIEW 3: PERSONAL PERFORMANCE ==================== -->
+      <div id="viewSaPerf" class="hidden">
+        <div class="sa-card">
+          <div class="sa-title" id="saPerfTitle">PERSONAL PERFORMANCE - Dec 2026</div>
+          <div class="sa-subline" id="saPerfSubline"></div>
+          <div class="sa-perf-layout">
+            <div>
+              <div class="sa-perf-section-label"><span>1. Daily Performance:</span><span style="font-size:11px;font-weight:500;color:var(--text-muted);">Volume unit: M VND (1 decimal) • #Loan: integer</span></div>
+              <div class="sa-daily-wrap"><table class="sa-table sa-daily-fit-table" id="saPerfDailyMatrix"></table></div>
+            </div>
+            <div style="max-width:780px;width:100%;">
+              <div class="sa-perf-section-label"><span>2. Last 6 Months Performance:</span></div>
+              <div class="table-wrap"><table class="sa-table" id="saPerfRecent6M"></table></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== SA VIEW 4: CUSTOMER SEARCH ==================== -->
+      <div id="viewSaLookup" class="hidden">
+        <div class="sa-card">
+          <div class="sa-title">CUSTOMER SEARCH</div>
+          <div class="sa-search-row">
+            <label for="saLookupInput">Search by:</label>
+            <input type="text" id="saLookupInput" placeholder="Name / Agreement No. / Phone" oninput="renderSaLookupView()" />
+          </div>
+          <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px;" id="saLookupCountLabel">Showing results...</div>
+          <div class="table-wrap">
+            <table class="sa-table">
+              <thead>
+                <tr><th>Client Name</th><th>Agreement No.</th><th>Mobile</th><th>Ref. Relation</th><th>Ref. Name</th><th>Ref. Phone</th></tr>
+              </thead>
+              <tbody id="saLookupTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TL VIEW 1: TEAM PERFORMANCE ==================== -->
+      <div id="viewTlPerf" class="hidden">
+        <div class="sa-card" style="margin-bottom:14px;">
+          <div class="sa-title" id="tlPerfTitle">TEAM PERFORMANCE - Dec 2026</div>
+          <div class="sa-subline" id="tlPerfSubline"></div>
+
+          <div class="tl-filter-bar">
+            <div style="font-size:12px;font-weight:700;color:#334155;">1. Sale Agent Performance Detail:</div>
+            <div class="tl-filter-group">
+              <label for="tlPerfDayFilter">Filter by Date:</label>
+              <input type="date" id="tlPerfDayFilter" value="2026-12-21" onchange="renderTlPerfView()" />
+              <button type="button" class="btn btn-outline btn-xs" onclick="setTlPerfFilterAllMonth()">Full Month (MTD)</button>
+            </div>
+          </div>
+          <div class="tl-sa-detail-scroll" style="margin-bottom:18px;">
+            <table class="sa-table" id="tlPerfSaDetailTable"></table>
+          </div>
+
+          <div class="sa-perf-layout">
+            <div>
+              <div class="sa-perf-section-label"><span>2. Team Daily Performance:</span><span style="font-size:11px;font-weight:500;color:var(--text-muted);">Volume unit: M VND (1 decimal) • #Loan: integer</span></div>
+              <div class="sa-daily-wrap"><table class="sa-table sa-daily-fit-table" id="tlPerfDailyMatrix"></table></div>
+            </div>
+            <div style="max-width:780px;width:100%;">
+              <div class="sa-perf-section-label"><span>3. Team Last 6 Months Performance:</span></div>
+              <div class="table-wrap"><table class="sa-table" id="tlPerfRecent6M"></table></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TL / ADMIN VIEW: CROSS-SELL RECORDS (XSELL) ==================== -->
+      <div id="viewTlCross" class="hidden">
+        <div class="sa-card">
+          <div class="sa-title" id="tlCrossTitle">CROSS-SELL RECORDS (XSELL)</div>
+          <div class="tl-filter-bar">
+            <div class="tl-filter-group">
+              <span id="tlCsAdminFilters" class="hidden" style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <label for="tlCsChannelFilter">Channel:</label>
+                <select id="tlCsChannelFilter" onchange="onTlCsChannelChange()">
+                  <option value="ALL">All Channels</option>
+                </select>
+                <label for="tlCsTeamFilter">Team:</label>
+                <select id="tlCsTeamFilter" onchange="renderTlCrossView()">
+                  <option value="ALL">All Teams</option>
+                </select>
+              </span>
+              <label for="tlCsMonthFilter">Month:</label>
+              <input type="month" id="tlCsMonthFilter" value="2026-12" onchange="onTlCsMonthChange()" />
+              <label for="tlCsDateFilter">Date:</label>
+              <input type="date" id="tlCsDateFilter" value="" onchange="renderTlCrossView()" />
+              <button type="button" class="btn btn-outline btn-xs" onclick="clearTlCsDateFilter()">All Dates</button>
+              <input type="text" id="tlCsSearch" placeholder="Search SA, client, agreement, phone..." style="min-width:210px;" oninput="renderTlCrossView()" />
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="badge badge-info" id="tlCsCountBadge">0 records</span>
+              <button type="button" class="btn btn-success btn-sm" id="btnTlExportXsell" onclick="exportTlCrossExcel()">📥 Export Excel</button>
+            </div>
+          </div>
+          <div id="tlCsExportNotice" class="hidden"></div>
+          <div class="table-wrap">
+            <table class="sa-table">
+              <thead id="tlCsTableHead">
+                <tr>
+                  <th>Date</th>
+                  <th>Time</th>
+                  <th>SA ID Code</th>
+                  <th>SA Name</th>
+                  <th>Client Name</th>
+                  <th>Agreement No.</th>
+                  <th>Mobile</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="tlCsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TL / ADMIN VIEW: CUSTOMER SEARCH ==================== -->
+      <div id="viewTlLookup" class="hidden">
+        <div class="sa-card">
+          <div class="sa-title" id="tlLookupTitle">CUSTOMER SEARCH (TEAM DATABASE)</div>
+          <div class="sa-search-row">
+            <label for="tlLookupInput">Search by:</label>
+            <input type="text" id="tlLookupInput" placeholder="Name / Agreement No. / Phone / SA / Team" oninput="renderTlLookupView()" style="min-width:260px;" />
+            <span id="tlLookupAdminFilters" class="hidden" style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <label for="tlLookupChannelFilter">Channel:</label>
+              <select id="tlLookupChannelFilter" onchange="onTlLookupChannelChange()">
+                <option value="ALL">All Channels</option>
+              </select>
+              <label for="tlLookupTeamFilter">Team:</label>
+              <select id="tlLookupTeamFilter" onchange="renderTlLookupView()">
+                <option value="ALL">All Teams</option>
+              </select>
+            </span>
+          </div>
+          <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px;" id="tlLookupCountLabel">Showing results...</div>
+          <div class="table-wrap">
+            <table class="sa-table">
+              <thead id="tlLookupTableHead">
+                <tr>
+                  <th>Client Name</th>
+                  <th>Agreement No.</th>
+                  <th>Mobile</th>
+                  <th>Ref. Relation</th>
+                  <th>Ref. Name</th>
+                  <th>Ref. Phone</th>
+                  <th>SA ID Code</th>
+                  <th>SA Name</th>
+                </tr>
+              </thead>
+              <tbody id="tlLookupTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== SUP / ADMIN VIEW: PERFORMANCE BY CHANNELS ==================== -->
+      <div id="viewSupPerf" class="hidden">
+        <div class="sa-card">
+          <div class="sa-title" id="supPerfTitle">CHANNEL PERFORMANCE - Dec 2026</div>
+          <div class="sa-subline" id="supPerfSubline"></div>
+          <div class="admin-channel-bar hidden" id="adminChannelSelectorWrap">
+            <label for="adminChannelSelect">Select Channel:</label>
+            <select id="adminChannelSelect" onchange="onAdminChannelChange()"></select>
+            <span style="font-size:11.5px;color:var(--text-muted);" id="adminChannelHint">Tables update automatically based on the selected channel.</span>
+          </div>
+
+          <div class="sa-perf-layout">
+            <div>
+              <div class="sa-perf-section-label">
+                <span>1. Daily Performance by Team:</span>
+                <span style="font-size:11px;font-weight:500;color:var(--text-muted);" id="supDailyHint">Select a team in the first column to filter (includes Active &amp; Deactive SAs). Volume unit: M VND.</span>
+              </div>
+              <div class="sa-daily-wrap">
+                <table class="sa-table sa-daily-fit-table sup-daily-fit" id="supPerfDailyMatrix"></table>
+              </div>
+            </div>
+
+            <div>
+              <div class="sa-perf-section-label">
+                <span>2. Team Performance Comparison (Last 2 Months):</span>
+                <span style="font-size:11px;font-weight:500;color:var(--text-muted);">Totals include Active &amp; Deactive SAs; Vol/SA = Total Vol / #Active SA.</span>
+              </div>
+              <div class="table-wrap">
+                <table class="sup-2m-table" id="supPerf2MonthsTable"></table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== USER MANAGEMENT & APPROVAL (TL / Sup / Admin) ==================== -->
+      <div id="viewUsers" class="hidden">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div style="font-weight:700;font-size:14.5px;">User Management &amp; Approval</div>
+              <div style="font-size:12px;color:var(--text-muted);" id="userScopeSubtitle">Displaying users within your management scope.</div>
+            </div>
+            <div class="filter-bar">
+              <input type="text" id="userSearchInput" placeholder="Search name, ID, phone, email..." style="width:210px;padding:6px 10px;font-size:12px;" oninput="renderUsersTable()" />
+              <select id="userStatusFilter" style="width:auto;padding:6px 10px;font-size:12px;" onchange="renderUsersTable()">
+                <option value="ALL">All Statuses</option>
+                <option value="PENDING">Pending My Approval</option>
+                <option value="NEED_INFO">Pending Info Update</option>
+                <option value="ACTIVE">Active</option>
+                <option value="DEACTIVE">Deactive</option>
+                <option value="REJECTED">Rejected</option>
+              </select>
+              <button class="btn btn-success btn-sm hidden" id="btnExportExcel" onclick="exportUsersExcel()">📥 Export Excel</button>
+              <button class="btn btn-primary btn-sm hidden" id="btnAdminCreateUser" onclick="openModal('adminCreateModal')">+ Create User</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Full Name</th><th>ID Code</th><th>Phone Number</th><th>Email</th><th>Channel Name</th><th>Team Name</th><th>Status</th><th>Action</th></tr>
+              </thead>
+              <tbody id="usersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== CATEGORY LIST (ADMIN ONLY) ==================== -->
+      <div id="viewOrg" class="hidden">
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-header">
+            <div>
+              <div style="font-weight:700;font-size:14.5px;">Category List</div>
+              <div style="font-size:12px;color:var(--text-muted);">Manage Channels, Teams, Products, and Lead Sources.</div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="openModal('addCatalogModal')">+ Add Category</button>
+          </div>
+          <div class="card-body">
+            <div class="catalog-layout">
+              <div>
+                <div style="font-weight:700;font-size:12px;color:#475569;margin-bottom:8px;text-transform:uppercase;">Categories</div>
+                <div id="catalogSidebar"></div>
+              </div>
+              <div class="card" style="box-shadow:none;border:1px solid var(--border);">
+                <div class="card-header" id="catalogDetailHeader"></div>
+                <div class="card-body" id="catalogDetailBody"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== BACKUP & RESTORE (ADMIN ONLY) ==================== -->
+      <div id="viewAdminBackup" class="hidden">
+        <div class="sa-card">
+          <div class="sa-title">BACKUP &amp; RESTORE DATA (CLOUD ⇄ LOCAL LAPTOP)</div>
+          <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px;">
+            Download all cloud records to your laptop as a <code>.json</code> backup file, or restore system data quickly in case of unexpected data loss.
+          </div>
+
+          <div class="backup-stats-grid" id="backupStatsGrid"></div>
+
+          <div class="backup-grid">
+            <div class="backup-panel">
+              <h4>1. Backup Data to Laptop</h4>
+              <p style="font-size:12px;color:#475569;">
+                Exports all records including: <strong>Channels / Teams / Products</strong>, <strong>Users</strong>, <strong>Detailed &amp; Rolled-up Sales</strong>, <strong>Customer Vault</strong>, and <strong>Xsell Records</strong>.
+              </p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="downloadFullBackupJson()">💾 Download Backup (.json)</button>
+              </div>
+              <div id="backupExportFeedback" style="margin-top:4px;"></div>
+            </div>
+
+            <div class="backup-panel">
+              <h4>2. Restore Data from Backup File</h4>
+              <p style="font-size:12px;color:#475569;">
+                Select a previously exported <code>.json</code> backup file from your laptop to preview and restore all system data.
+              </p>
+              <div class="form-group" style="margin-bottom:6px;">
+                <input type="file" id="restoreFileInput" accept=".json,application/json" onchange="onRestoreFileSelected(event)" style="padding:6px;font-size:12px;background:#fff;" />
+              </div>
+              <div id="restorePreviewBox" class="hidden"></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-danger btn-sm hidden" id="btnConfirmRestore" onclick="confirmRestoreBackup()">🔄 Confirm Restore</button>
+                <button type="button" class="btn btn-outline btn-sm hidden" id="btnCancelRestore" onclick="resetRestoreState()">Cancel</button>
+              </div>
+              <div id="restoreFeedback" style="margin-top:4px;"></div>
+            </div>
+          </div>
+
+          <div style="margin-top:16px;padding:10px 14px;background:var(--warning-bg);border:1px solid #fde68a;border-radius:8px;font-size:12px;color:#92400e;">
+            <strong>Admin Tip:</strong> Perform a backup weekly or before deleting/modifying major categories. Store your <code>.json</code> files in a dedicated local folder or external drive.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+  <div class="modal-backdrop" id="rejectModal">
+    <div class="modal">
+      <div class="modal-head"><span>Reject Account Approval</span><button class="btn btn-sm btn-outline" onclick="closeModal('rejectModal')">✕</button></div>
+      <div class="modal-body">
+        <p style="font-size:12.5px;margin-bottom:10px;">Enter reason for rejection:</p>
+        <textarea id="rejectReasonInput" rows="3" placeholder="e.g., Incorrect employee ID code..."></textarea>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline btn-sm" onclick="closeModal('rejectModal')">Cancel</button>
+        <button class="btn btn-danger btn-sm" onclick="confirmReject()">Confirm Rejection</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="resubmitModal">
+    <div class="modal">
+      <div class="modal-head"><span>Update Info &amp; Resubmit for Approval</span><button class="btn btn-sm btn-outline" onclick="closeModal('resubmitModal')">✕</button></div>
+      <div class="modal-body">
+        <div class="form-group"><label>Full Name</label><input type="text" id="resubName" /></div>
+        <div class="form-row">
+          <div class="form-group"><label>ID Code</label><input type="text" id="resubIdCode" /></div>
+          <div class="form-group"><label>Personal Email</label><input type="email" id="resubEmail" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Channel Name</label><select id="resubChannel" onchange="populateResubTeams()"></select></div>
+          <div class="form-group" id="resubTeamGroup"><label>Team Name</label><select id="resubTeam"></select></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline btn-sm" onclick="closeModal('resubmitModal')">Close</button>
+        <button class="btn btn-success btn-sm" onclick="confirmResubmit()">Resubmit for Approval</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="adminCreateModal">
+    <div class="modal">
+      <div class="modal-head"><span>Create User Account (Admin)</span><button class="btn btn-sm btn-outline" onclick="closeModal('adminCreateModal')">✕</button></div>
+      <div class="modal-body">
+        <div class="alert-inline alert-warning">Temporary password is <strong>123456</strong>. Users must change it upon first login.</div>
+        <div class="form-row">
+          <div class="form-group"><label>Role</label><select id="admRole" onchange="onAdmRoleChange()"><option value="SA">Sale Agent (SA)</option><option value="TL">Team Leader (TL)</option><option value="Sup">Supervisor (Sup)</option></select></div>
+          <div class="form-group"><label>ID Code</label><input type="text" id="admIdCode" placeholder="e.g., SA-205" /></div>
+        </div>
+        <div class="form-group"><label>Full Name</label><input type="text" id="admName" /></div>
+        <div class="form-row">
+          <div class="form-group"><label>Phone Number</label><input type="tel" id="admPhone" /></div>
+          <div class="form-group"><label>Personal Email</label><input type="email" id="admEmail" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Channel Name</label><select id="admChannel" onchange="populateAdmTeams()"></select></div>
+          <div class="form-group" id="admTeamGroup"><label>Team Name</label><select id="admTeam"></select></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline btn-sm" onclick="closeModal('adminCreateModal')">Cancel</button>
+        <button class="btn btn-primary btn-sm" onclick="confirmAdminCreate()">Create &amp; Activate</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="approveInfoModal">
+    <div class="modal">
+      <div class="modal-head"><span id="approveModalTitle">Approve User Information</span><button class="btn btn-sm btn-outline" onclick="closeModal('approveInfoModal')">✕</button></div>
+      <div class="modal-body">
+        <div class="alert-inline alert-info" id="approveModalDesc"></div>
+        <div class="form-group"><label>Full Name</label><input type="text" id="appEditName" /></div>
+        <div class="form-row">
+          <div class="form-group"><label>ID Code</label><input type="text" id="appEditIdCode" /></div>
+          <div class="form-group"><label>Email</label><input type="email" id="appEditEmail" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Channel Name</label><select id="appEditChannel" onchange="populateAppEditTeams()"></select></div>
+          <div class="form-group" id="appEditTeamGroup"><label>Team Name</label><select id="appEditTeam"></select></div>
+        </div>
+        <div class="form-group"><label>Approval Note</label><input type="text" id="appEditNote" placeholder="Optional note..." /></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline btn-sm" onclick="closeModal('approveInfoModal')">Cancel</button>
+        <button class="btn btn-success btn-sm" onclick="confirmApproveWithInfo()">✓ Confirm Approval</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="addCatalogModal">
+    <div class="modal">
+      <div class="modal-head"><span>Add New Category</span><button class="btn btn-sm btn-outline" onclick="closeModal('addCatalogModal')">✕</button></div>
+      <div class="modal-body">
+        <div class="form-group"><label>Category Name *</label><input type="text" id="newCatName" /></div>
+        <div class="form-group"><label>Short Description</label><input type="text" id="newCatDesc" /></div>
+        <div class="form-group"><label>Structure Type</label><select id="newCatType"><option value="flat">Flat List</option><option value="grouped">Grouped List</option></select></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline btn-sm" onclick="closeModal('addCatalogModal')">Cancel</button>
+        <button class="btn btn-primary btn-sm" onclick="confirmAddCatalog()">Add Category</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="forcePassModal">
+    <div class="modal">
+      <div class="modal-head"><span>🔒 Password Change Required</span></div>
+      <div class="modal-body">
+        <div class="alert-inline alert-warning">Please set a new personal password before continuing.</div>
+        <div class="form-group"><label>New Password</label><input type="password" id="firstNewPass" /></div>
+        <div class="form-group"><label>Confirm New Password</label><input type="password" id="firstConfirmPass" /></div>
+        <div id="firstPassFeedback"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-primary btn-sm" style="width:100%;" onclick="confirmFirstPassChange()">Save Password &amp; Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="changePassModal">
+    <div class="modal">
+      <div class="modal-head"><span>🔑 Change Password</span><button class="btn btn-sm btn-outline" onclick="closeModal('changePassModal')">✕</button></div>
+      <div class="modal-body">
+        <div class="form-group"><label>Current Password *</label><input type="password" id="oldPassInput" /></div>
+        <div class="form-group"><label>New Password *</label><input type="password" id="newPassInput" /></div>
+        <div class="form-group"><label>Confirm New Password *</label><input type="password" id="confirmNewPassInput" /></div>
+        <div id="changePassFeedback"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline btn-sm" onclick="closeModal('changePassModal')">Cancel</button>
+        <button class="btn btn-primary btn-sm" onclick="confirmVoluntaryPassChange()">Update Password</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="pwaModal">
+    <div class="modal">
+      <div class="modal-head"><span>📱 Install as Mobile App</span><button class="btn btn-sm btn-outline" onclick="closeModal('pwaModal')">✕</button></div>
+      <div class="modal-body" style="font-size:12.5px;display:grid;gap:10px;">
+        <div style="background:var(--surface-2);padding:12px;border-radius:10px;border:1px solid var(--border);">
+          <strong>1. iPhone (Safari):</strong> Tap <strong>Share</strong> → <strong>Add to Home Screen</strong> → <strong>Add</strong>.
+        </div>
+        <div style="background:var(--surface-2);padding:12px;border-radius:10px;border:1px solid var(--border);">
+          <strong>2. Android (Chrome):</strong> Tap the <strong>Menu (⋮)</strong> → <strong>Install app / Add to Home screen</strong>.
+        </div>
+      </div>
+      <div class="modal-foot"><button class="btn btn-primary btn-sm" onclick="closeModal('pwaModal')">Got It</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="deleteConfirmModal">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-head"><span>⚠️ Confirm Deletion</span><button class="btn btn-sm btn-outline" onclick="closeModal('deleteConfirmModal')">✕</button></div>
+      <div class="modal-body"><p id="deleteConfirmMessage" style="font-size:13px;"></p></div>
+      <div class="modal-foot">
+        <button class="btn btn-outline btn-sm" onclick="closeModal('deleteConfirmModal')">Cancel</button>
+        <button class="btn btn-danger btn-sm" onclick="executeConfirmedDelete()">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== NUMBER FORMATTING HELPERS (SYNCHRONIZED) ====================
+    // Volume: ALWAYS 1 decimal place with thousands separator, e.g., 1,200.3
+    function formatVol(val, emptyAs = "") {
+      const n = Number(val);
+      if (!val || isNaN(n) || n === 0) return emptyAs;
+      return n.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    }
+    // Loan count / headcount: ALWAYS integer with NO decimals, with thousands separator
+    function formatLoans(val, emptyAs = "") {
+      const n = Math.round(Number(val) || 0);
+      if (n === 0) return emptyAs;
+      return n.toLocaleString("en-US");
+    }
+
+    // ==================== ORG & DYNAMIC CATALOG ====================
+    let orgData = {
+      channels: [
+        { name: "Direct Sales Miền Trung", teams: ["Team Rồng Vàng", "Team Sông Hàn"] },
+        { name: "Digital & Telesales", teams: ["Team Online 01", "Team Online 02"] },
+        { name: "CS-CENTER1", teams: ["SF-DAN1", "SF-DAN2"] }
+      ]
+    };
+
+    let dynamicCatalogs = [
+      { id: "cat_channel", name: "Channels", description: "Sales business channels.", type: "system_channel", locked: true },
+      { id: "cat_team", name: "Teams", description: "Sales teams assigned under each channel.", type: "system_team", locked: true },
+      { id: "cat_product", name: "Products", description: "Synced directly with the Daily Sales Entry form.", type: "flat", locked: false, items: ["Solar", "SF.TW", "SF.CD", "Xsell", "PL", "PL bundle"] },
+      { id: "cat_source", name: "Lead Sources", description: "Incoming customer lead source classification.", type: "flat", locked: false, items: ["Self-gen", "Company Lead", "Existing Customer Referral", "Social Media / Zalo"] }
+    ];
+    let activeCatalogId = "cat_channel";
+
+    // ==================== USERS ====================
+    let users = [
+      { id: "u1", role: "Admin", level: 1, name: "Trần Quản Trị", idCode: "ADM-001", phone: "0901000001", email: "admin.sale@gmail.com", channel: "All Channels", team: "", pass: "123456", status: "Active", approvalType: "NONE", stage1Status: "Approved", stage2Status: "Approved", rejectReason: "", approvalNote: "", mustChangePass: false, kpi: null },
+      { id: "u2", role: "Sup", level: 2, name: "Lê Minh Giám Sát", idCode: "SUP-01", phone: "0901000002", email: "leminh.sup@gmail.com", channel: "Direct Sales Miền Trung", team: "", pass: "123456", status: "Active", approvalType: "NONE", stage1Status: "Approved", stage2Status: "Approved", rejectReason: "", approvalNote: "", mustChangePass: false, kpi: null },
+      { id: "u3", role: "TL", level: 3, name: "Nguyễn Trưởng Nhóm", idCode: "TL-101", phone: "0901000003", email: "nguyentl.rongvang@gmail.com", channel: "Direct Sales Miền Trung", team: "Team Rồng Vàng", pass: "123456", status: "Active", approvalType: "NONE", stage1Status: "Approved", stage2Status: "Approved", rejectReason: "", approvalNote: "", mustChangePass: false, kpi: null },
+      { id: "u3b", role: "TL", level: 3, name: "Phạm Hoàng Long", idCode: "TL-102", phone: "0901000033", email: "hoanglong.songhan@gmail.com", channel: "Direct Sales Miền Trung", team: "Team Sông Hàn", pass: "123456", status: "Active", approvalType: "NONE", stage1Status: "Approved", stage2Status: "Approved", rejectReason: "", approvalNote: "", mustChangePass: false, kpi: null },
+      { id: "u4", role: "SA", level: 4, name: "Võ Thị Lan Anh", idCode: "112465", phone: "0901000004", email: "lananh.sale@gmail.com", channel: "CS-CENTER1", team: "SF-DAN1", pass: "123456", status: "Active", approvalType: "NONE", stage1Status: "Approved", stage2Status: "Approved", rejectReason: "", approvalNote: "", mustChangePass: false, kpi: { leads: 48, calls: 165, deals: 14, target: 350, revenue: 490 } },
+      { id: "u4b", role: "SA", level: 4, name: "Đặng Quốc Bảo", idCode: "SA-502", phone: "0901000044", email: "quocbao.sale@gmail.com", channel: "Direct Sales Miền Trung", team: "Team Rồng Vàng", pass: "123456", status: "Active", approvalType: "NONE", stage1Status: "Approved", stage2Status: "Approved", rejectReason: "", approvalNote: "", mustChangePass: false, kpi: { leads: 42, calls: 140, deals: 11, target: 350, revenue: 290 } },
+      { id: "u4d", role: "SA", level: 4, name: "Trần Mỹ Linh", idCode: "SA-504", phone: "0901000046", email: "mylinh.sale@gmail.com", channel: "Direct Sales Miền Trung", team: "Team Rồng Vàng", pass: "123456", status: "Active", approvalType: "NONE", stage1Status: "Approved", stage2Status: "Approved", rejectReason: "", approvalNote: "", mustChangePass: false, kpi: { leads: 38, calls: 120, deals: 9, target: 300, revenue: 215 } },
+      { id: "u4c", role: "SA", level: 4, name: "Hoàng Gia Huy", idCode: "SA-503", phone: "0901000045", email: "giahuy.sale@gmail.com", channel: "Direct Sales Miền Trung", team: "Team Sông Hàn", pass: "123456", status: "Active", approvalType: "NONE", stage1Status: "Approved", stage2Status: "Approved", rejectReason: "", approvalNote: "", mustChangePass: false, kpi: { leads: 55, calls: 190, deals: 17, target: 400, revenue: 430 } },
+      { id: "u5", role: "SA", level: 4, name: "Bùi Thanh Tùng", idCode: "SA-509", phone: "0901000005", email: "thanhtung.new@gmail.com", channel: "Direct Sales Miền Trung", team: "Team Rồng Vàng", pass: "123456", status: "Pend TL approval", approvalType: "NEW_CODE", stage1Status: "Pending", stage2Status: "Waiting", rejectReason: "", approvalNote: "", mustChangePass: false, kpi: { leads: 0, calls: 0, deals: 0, target: 300, revenue: 0 } },
+      { id: "u5b", role: "SA", level: 4, name: "Phan Thị Thu Thảo", idCode: "SA-510", phone: "0901000055", email: "thuthao.info@gmail.com", channel: "Direct Sales Miền Trung", team: "Team Rồng Vàng", pass: "123456", status: "Pend TL approval", approvalType: "UPDATE_INFO", stage1Status: "Pending", stage2Status: "Waiting", rejectReason: "", approvalNote: "Employee updated email and ID code", mustChangePass: false, kpi: { leads: 0, calls: 0, deals: 0, target: 300, revenue: 0 } },
+      { id: "u6", role: "TL", level: 3, name: "Ngô Hải Yến", idCode: "TL-109", phone: "0901000006", email: "haiyen.tl@gmail.com", channel: "Direct Sales Miền Trung", team: "Team Rồng Vàng", pass: "123456", status: "Pend Sup approval", approvalType: "NEW_CODE", stage1Status: "Pending", stage2Status: "Waiting", rejectReason: "", approvalNote: "", mustChangePass: false, kpi: null },
+      { id: "u7", role: "SA", level: 4, name: "Đỗ Minh Khôi", idCode: "SA-999", phone: "0901000007", email: "minhkhoi.err@gmail.com", channel: "Direct Sales Miền Trung", team: "Team Rồng Vàng", pass: "123456", status: "Rejected", approvalType: "NEW_CODE", stage1Status: "Rejected", stage2Status: "Waiting", rejectReason: "Incorrect employee ID code.", approvalNote: "", mustChangePass: false, kpi: { leads: 0, calls: 0, deals: 0, target: 300, revenue: 0 } }
+    ];
+
+    let currentUser = null;
+    let activeDashTab = "sup_perf";
+    let rejectTargetId = null;
+    let resubmitTargetId = null;
+    let approveTargetId = null;
+    let approveTargetMode = "NEW_CODE";
+    let tlPerfFilterMode = "DAY"; // "DAY" | "MTD"
+    let adminSelectedChannel = "";
+    let supSelectedTeam = "ALL";
+    let pendingRestorePayload = null;
+
+    // ==================== HELPERS ====================
+    function getLevelFromRole(role) { return role === "Admin" ? 1 : (role === "Sup" ? 2 : (role === "TL" ? 3 : 4)); }
+    function formatShortDate(isoDate) {
+      if (!isoDate || isoDate.length < 10) return isoDate || "";
+      const [y, m, d] = isoDate.split("-");
+      return `${d}/${m}/${y.slice(2)}`;
+    }
+    function getMonthLabel(yearMonth) {
+      const [y, m] = yearMonth.split("-").map(Number);
+      const shortNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      return `${shortNames[m - 1]} ${y}`;
+    }
+    function getPendingApprovalsFor(actor) {
+      if (!actor) return users.filter(u => u.status.startsWith("Pend "));
+      if (actor.role === "Admin") return users.filter(u => u.status === "Pend Admin approval");
+      if (actor.role === "Sup") return users.filter(u => u.role === "TL" && u.channel === actor.channel && u.status === "Pend Sup approval");
+      if (actor.role === "TL") return users.filter(u => u.role === "SA" && u.channel === actor.channel && u.team === actor.team && u.status === "Pend TL approval");
+      return [];
+    }
+    function getManageableUsers(actor) {
+      if (actor.role === "Admin") return users.filter(u => u.role !== "Admin");
+      if (actor.role === "Sup") return users.filter(u => u.role === "TL" && u.channel === actor.channel);
+      if (actor.role === "TL") return users.filter(u => u.role === "SA" && u.channel === actor.channel && u.team === actor.team);
+      return [];
+    }
+    function formatNameAndRole(u) { return u.role === "Admin" ? u.name : `${u.name}, ${u.role.toUpperCase()}`; }
+    function getStatusBadge(status) {
+      if (status === "Active") return `<span class="badge badge-active">Active</span>`;
+      if (status === "Rejected") return `<span class="badge badge-rejected">Rejected</span>`;
+      if (status === "Deactive") return `<span class="badge badge-deactive">Deactive</span>`;
+      return `<span class="badge badge-pending">Pending</span>`;
+    }
+
+    // ==================== NOTIFICATIONS ====================
+    function updateNotifications() {
+      const list = getPendingApprovalsFor(currentUser);
+      const count = list.length;
+      document.getElementById("bellCount").textContent = count;
+      document.getElementById("notifHeadCount").textContent = `${count} pending`;
+      const notifList = document.getElementById("notifList");
+      if (count === 0) {
+        notifList.innerHTML = `<div class="notif-item" style="color:var(--text-muted);text-align:center;">No pending approval requests.</div>`;
+      } else {
+        notifList.innerHTML = list.map(u => {
+          const isUpdate = u.approvalType === "UPDATE_INFO";
+          return `
+            <div class="notif-item">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;gap:6px;">
+                <strong>${u.name} (${u.role})</strong>
+                <span class="badge ${isUpdate ? 'badge-info' : 'badge-pending'}">${isUpdate ? 'Info Update' : 'New Code'}</span>
+              </div>
+              <div style="color:var(--text-muted);font-size:11px;margin-bottom:6px;">ID: ${u.idCode} • ${u.channel}${u.team ? " / " + u.team : ""}</div>
+              ${currentUser ? `<div style="display:flex;gap:5px;flex-wrap:wrap;">
+                <button class="btn btn-success btn-xs" onclick="openApproveModal('${u.id}', '${u.approvalType}')">${isUpdate ? '✓ Approve Update' : '✓ Approve Code'}</button>
+                <button class="btn btn-danger btn-xs" onclick="openRejectModal('${u.id}')">✕ Reject</button>
+              </div>` : `<div style="font-size:11px;color:var(--primary);font-weight:600;">Sign in with a manager account to approve</div>`}
+            </div>`;
+        }).join("");
+      }
+      const banner = document.getElementById("urgentBanner");
+      const bannerText = document.getElementById("urgentBannerText");
+      if (count > 0) {
+        banner.classList.add("show");
+        bannerText.innerHTML = !currentUser
+          ? `🔔 <strong>System Notice:</strong> There are <strong>${count} request(s)</strong> awaiting approval.`
+          : `⚠️ <strong>Action Required:</strong> You have <strong>${count} subordinate account(s)</strong> waiting for your approval.`;
+      } else banner.classList.remove("show");
+      renderDemoCards();
+    }
+
+    function toggleNotif() { document.getElementById("userMenuDropdown").classList.remove("open"); document.getElementById("notifDropdown").classList.toggle("open"); }
+    function toggleUserMenu() { document.getElementById("notifDropdown").classList.remove("open"); document.getElementById("userMenuDropdown").classList.toggle("open"); }
+    function handleBannerAction() {
+      if (!currentUser) toggleNotif();
+      else { switchDashTab("users"); document.getElementById("userStatusFilter").value = "PENDING"; renderUsersTable(); }
+    }
+
+    // ==================== AUTH ====================
+    function switchAuthTab(tab) {
+      ["login", "register", "forgot"].forEach(t => {
+        document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("active", t === tab);
+        document.getElementById("pane" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("hidden", t !== tab);
+      });
+      if (tab === "register") { populateChannelsSelect("regChannel"); populateRegTeams(); onRegRoleChange(); }
+    }
+
+    function renderDemoCards() {
+      const demos = [
+        { phone: "0901000001", title: "Lv1 - Admin", sub: "Trần Quản Trị" },
+        { phone: "0901000002", title: "Lv2 - Supervisor", sub: "Lê Minh Giám Sát" },
+        { phone: "0901000003", title: "Lv3 - Team Leader", sub: "Nguyễn Trưởng Nhóm" },
+        { phone: "0901000004", title: "Lv4 - Sale Agent", sub: "Võ Thị Lan Anh (Active)" },
+        { phone: "0901000005", title: "SA Pending Approval", sub: "Bùi Thanh Tùng" },
+        { phone: "0901000007", title: "SA Rejected", sub: "Đỗ Minh Khôi" }
+      ];
+      document.getElementById("demoAccountsGrid").innerHTML = demos.map(d => {
+        const u = users.find(x => x.phone === d.phone);
+        const pendingCnt = u ? getPendingApprovalsFor(u).length : 0;
+        return `<button class="demo-btn" onclick="quickFillLogin('${d.phone}')">
+          ${pendingCnt > 0 ? `<span class="demo-count">${pendingCnt} pending</span>` : ""}
+          <div style="font-weight:700;font-size:13px;color:var(--primary);">${d.title}</div>
+          <div style="font-size:12px;font-weight:600;margin-top:2px;">${d.sub}</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Phone: ${d.phone}</div>
+        </button>`;
+      }).join("");
+    }
+
+    function quickFillLogin(phone) {
+      switchAuthTab("login");
+      document.getElementById("loginPhone").value = phone;
+      document.getElementById("loginPass").value = "123456";
+      document.getElementById("loginFeedback").innerHTML = "";
+      document.getElementById("phoneFilterList").classList.add("hidden");
+      checkPhoneMatched();
+    }
+
+    function onLoginPhoneInput() {
+      const val = document.getElementById("loginPhone").value.trim();
+      const sugBox = document.getElementById("phoneFilterList");
+      const previewBox = document.getElementById("phoneStatusPreview");
+      if (!val) { sugBox.classList.add("hidden"); previewBox.classList.add("hidden"); return; }
+      const exactMatch = users.find(x => x.phone === val);
+      if (exactMatch) { sugBox.classList.add("hidden"); checkPhoneMatched(); return; }
+      previewBox.classList.add("hidden");
+      const matches = users.filter(x => x.phone.includes(val));
+      if (matches.length > 0) {
+        sugBox.classList.remove("hidden");
+        sugBox.innerHTML = matches.map(m => `<div class="phone-sug-item" onclick="selectFilteredPhone('${m.phone}')"><div><strong>${m.phone}</strong> — ${formatNameAndRole(m)}</div>${getStatusBadge(m.status)}</div>`).join("");
+      } else {
+        sugBox.classList.add("hidden");
+        if (val.length >= 10) {
+          previewBox.classList.remove("hidden");
+          previewBox.innerHTML = `<div class="alert-inline alert-warning">Phone number <strong>${val}</strong> is not registered in the system.</div>`;
+        }
+      }
+    }
+
+    function selectFilteredPhone(phone) { document.getElementById("loginPhone").value = phone; document.getElementById("phoneFilterList").classList.add("hidden"); checkPhoneMatched(); }
+    function checkPhoneMatched() {
+      const phone = document.getElementById("loginPhone").value.trim();
+      const box = document.getElementById("phoneStatusPreview");
+      if (!phone) { box.classList.add("hidden"); return; }
+      const u = users.find(x => x.phone === phone);
+      if (!u) { box.classList.remove("hidden"); box.innerHTML = `<div class="alert-inline alert-warning">Phone number <strong>${phone}</strong> is not registered in the system.</div>`; return; }
+      box.classList.remove("hidden");
+      const extraAction = u.status === "Rejected"
+        ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid #fecaca;color:#991b1b;"><strong>Rejection Reason:</strong> ${u.rejectReason}<div style="margin-top:8px;"><button type="button" class="btn btn-danger btn-sm" onclick="openResubmitModal('${u.id}')">✏️ Update Info &amp; Resubmit</button></div></div>`
+        : "";
+      box.innerHTML = `<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px 13px;margin-bottom:14px;font-size:13px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><strong>${formatNameAndRole(u)}</strong>${getStatusBadge(u.status)}</div>${extraAction}</div>`;
+    }
+
+    function handleLogin() {
+      const phone = document.getElementById("loginPhone").value.trim();
+      const pass = document.getElementById("loginPass").value;
+      const fb = document.getElementById("loginFeedback");
+      const u = users.find(x => x.phone === phone);
+      if (!u) { fb.innerHTML = `<div class="alert-inline alert-danger">Phone number is not registered.</div>`; return; }
+      if (u.pass !== pass) { fb.innerHTML = `<div class="alert-inline alert-danger">Incorrect password.</div>`; return; }
+      if (u.status !== "Active") { fb.innerHTML = `<div class="alert-inline alert-warning">Account status is currently <strong>${u.status}</strong>.</div>`; return; }
+      currentUser = u; fb.innerHTML = "";
+      document.getElementById("notifDropdown").classList.remove("open");
+      if (u.mustChangePass) openModal("forcePassModal"); else enterDashboard();
+    }
+
+    function confirmFirstPassChange() {
+      const p1 = document.getElementById("firstNewPass").value, p2 = document.getElementById("firstConfirmPass").value;
+      const fb = document.getElementById("firstPassFeedback");
+      if (!p1 || p1.length < 6) { fb.innerHTML = `<div class="alert-inline alert-danger">Password must be at least 6 characters.</div>`; return; }
+      if (p1 !== p2) { fb.innerHTML = `<div class="alert-inline alert-danger">Passwords do not match.</div>`; return; }
+      currentUser.pass = p1; currentUser.mustChangePass = false; closeModal("forcePassModal"); enterDashboard();
+    }
+    function openChangePassModal() {
+      document.getElementById("userMenuDropdown").classList.remove("open");
+      ["oldPassInput","newPassInput","confirmNewPassInput"].forEach(id => document.getElementById(id).value = "");
+      document.getElementById("changePassFeedback").innerHTML = "";
+      openModal("changePassModal");
+    }
+    function confirmVoluntaryPassChange() {
+      const oldP = document.getElementById("oldPassInput").value, newP = document.getElementById("newPassInput").value, confP = document.getElementById("confirmNewPassInput").value;
+      const fb = document.getElementById("changePassFeedback");
+      if (oldP !== currentUser.pass) { fb.innerHTML = `<div class="alert-inline alert-danger">Current password is incorrect.</div>`; return; }
+      if (!newP || newP.length < 6) { fb.innerHTML = `<div class="alert-inline alert-danger">New password must be at least 6 characters.</div>`; return; }
+      if (newP !== confP) { fb.innerHTML = `<div class="alert-inline alert-danger">Confirmation password does not match.</div>`; return; }
+      currentUser.pass = newP; fb.innerHTML = `<div class="alert-inline alert-success">✅ Password updated successfully.</div>`;
+      setTimeout(() => closeModal("changePassModal"), 800);
+    }
+    function logout() {
+      currentUser = null; applyMobileProtection();
+      document.getElementById("authSection").classList.remove("hidden");
+      document.getElementById("appSection").classList.add("hidden");
+      document.getElementById("userHeaderInfo").classList.add("hidden");
+      document.getElementById("notifDropdown").classList.remove("open");
+      document.getElementById("userMenuDropdown").classList.remove("open");
+      checkPhoneMatched(); updateNotifications();
+    }
+
+    function populateChannelsSelect(id) { document.getElementById(id).innerHTML = orgData.channels.map(c => `<option value="${c.name}">${c.name}</option>`).join(""); }
+    function populateTeamsSelect(cId, tId) {
+      const ch = orgData.channels.find(c => c.name === document.getElementById(cId).value);
+      document.getElementById(tId).innerHTML = ch ? ch.teams.map(t => `<option value="${t}">${t}</option>`).join("") : "";
+    }
+    function populateRegTeams() { populateTeamsSelect("regChannel", "regTeam"); }
+    function populateResubTeams() { populateTeamsSelect("resubChannel", "resubTeam"); }
+    function populateAdmTeams() { populateTeamsSelect("admChannel", "admTeam"); }
+    function populateAppEditTeams() { populateTeamsSelect("appEditChannel", "appEditTeam"); }
+    function onRegRoleChange() { document.getElementById("regTeamGroup").classList.toggle("hidden", document.getElementById("regRole").value === "Sup"); }
+
+    function handleRegister() {
+      const role = document.getElementById("regRole").value, idCode = document.getElementById("regIdCode").value.trim();
+      const name = document.getElementById("regName").value.trim(), phone = document.getElementById("regPhone").value.trim();
+      const email = document.getElementById("regEmail").value.trim(), channel = document.getElementById("regChannel").value;
+      const team = role === "Sup" ? "" : document.getElementById("regTeam").value, pass = document.getElementById("regPass").value;
+      const fb = document.getElementById("regFeedback");
+      if (!idCode || !name || !phone || !email || !pass) { fb.innerHTML = `<div class="alert-inline alert-danger">Please fill in all required fields (*).</div>`; return; }
+      if (users.some(u => u.phone === phone)) { fb.innerHTML = `<div class="alert-inline alert-danger">This phone number is already registered.</div>`; return; }
+      let status = role === "TL" ? "Pend Sup approval" : (role === "Sup" ? "Pend Admin approval" : "Pend TL approval");
+      users.unshift({ id: "u_" + Date.now(), role, level: getLevelFromRole(role), name, idCode, phone, email, channel, team, pass, status, approvalType: "NEW_CODE", stage1Status: role === "Sup" ? "Approved" : "Pending", stage2Status: role === "Sup" ? "Pending" : "Waiting", rejectReason: "", approvalNote: "", mustChangePass: false, kpi: role === "SA" ? { leads: 0, calls: 0, deals: 0, target: 300, revenue: 0 } : null });
+      updateNotifications(); fb.innerHTML = `<div class="alert-inline alert-success">✅ Registration submitted successfully!</div>`;
+      setTimeout(() => quickFillLogin(phone), 900);
+    }
+    function handleForgotPass() {
+      const phone = document.getElementById("forgotPhone").value.trim(), idCode = document.getElementById("forgotIdCode").value.trim().toLowerCase(), email = document.getElementById("forgotEmail").value.trim().toLowerCase();
+      const fb = document.getElementById("forgotFeedback");
+      const u = users.find(x => x.phone === phone && x.idCode.toLowerCase() === idCode && x.email.toLowerCase() === email);
+      if (!u) { fb.innerHTML = `<div class="alert-inline alert-danger">The provided information does not match our records.</div>`; return; }
+      const temp = Math.random().toString(36).slice(-6).toUpperCase();
+      u.pass = temp; u.mustChangePass = true;
+      fb.innerHTML = `<div class="alert-inline alert-success">Temporary password: <strong>${temp}</strong> <button type="button" class="btn btn-primary btn-xs" onclick="useTempPassToLogin('${u.phone}','${temp}')">Sign In →</button></div>`;
+    }
+    function useTempPassToLogin(phone, tempPass) { switchAuthTab("login"); document.getElementById("loginPhone").value = phone; document.getElementById("loginPass").value = tempPass; checkPhoneMatched(); }
+    function openResubmitModal(userId) {
+      const u = users.find(x => x.id === userId); if (!u) return;
+      resubmitTargetId = userId;
+      document.getElementById("resubName").value = u.name; document.getElementById("resubIdCode").value = u.idCode; document.getElementById("resubEmail").value = u.email;
+      populateChannelsSelect("resubChannel"); document.getElementById("resubChannel").value = u.channel; populateResubTeams();
+      document.getElementById("resubTeamGroup").classList.toggle("hidden", u.role === "Sup");
+      if (u.role !== "Sup") document.getElementById("resubTeam").value = u.team;
+      openModal("resubmitModal");
+    }
+    function confirmResubmit() {
+      const u = users.find(x => x.id === resubmitTargetId); if (!u) return;
+      u.name = document.getElementById("resubName").value.trim(); u.idCode = document.getElementById("resubIdCode").value.trim(); u.email = document.getElementById("resubEmail").value.trim();
+      u.channel = document.getElementById("resubChannel").value; u.team = u.role === "Sup" ? "" : document.getElementById("resubTeam").value;
+      u.rejectReason = ""; u.approvalType = "UPDATE_INFO";
+      u.status = u.role === "SA" ? "Pend TL approval" : (u.role === "TL" ? "Pend Sup approval" : "Pend Admin approval");
+      closeModal("resubmitModal"); checkPhoneMatched(); updateNotifications();
+    }
+
+    // ==================== DASHBOARD & NAVIGATION ====================
+    function enterDashboard() {
+      document.getElementById("authSection").classList.add("hidden");
+      document.getElementById("appSection").classList.remove("hidden");
+      document.getElementById("userHeaderInfo").classList.remove("hidden");
+      document.getElementById("headerUserLabel").textContent = currentUser.name;
+      applyMobileProtection(); updateNotifications();
+      if (currentUser.role === "SA") activeDashTab = "sa_sales";
+      else if (currentUser.role === "TL") activeDashTab = "tl_perf";
+      else if (currentUser.role === "Sup") activeDashTab = "sup_perf";
+      else {
+        if (!adminSelectedChannel || !orgData.channels.some(c => c.name === adminSelectedChannel)) {
+          adminSelectedChannel = orgData.channels[0]?.name || "";
+        }
+        activeDashTab = "sup_perf";
+      }
+      renderDashboardNav(); switchDashTab(activeDashTab);
+    }
+
+    function renderDashboardNav() {
+      let html = "";
+      const pendingCount = getPendingApprovalsFor(currentUser).length;
+      if (currentUser.role === "SA") {
+        html = `
+          <button class="nav-pill ${activeDashTab === 'sa_sales' ? 'active' : ''}" onclick="switchDashTab('sa_sales')">1. Daily Sales Entry</button>
+          <button class="nav-pill ${activeDashTab === 'sa_cross' ? 'active' : ''}" onclick="switchDashTab('sa_cross')">2. Cash Loan Cross-Sell</button>
+          <button class="nav-pill ${activeDashTab === 'sa_perf' ? 'active' : ''}" onclick="switchDashTab('sa_perf')">3. Personal Performance</button>
+          <button class="nav-pill ${activeDashTab === 'sa_lookup' ? 'active' : ''}" onclick="switchDashTab('sa_lookup')">4. Customer Search</button>
+        `;
+      } else if (currentUser.role === "TL") {
+        html = `
+          <button class="nav-pill ${activeDashTab === 'tl_perf' ? 'active' : ''}" onclick="switchDashTab('tl_perf')">1. Team Performance</button>
+          <button class="nav-pill ${activeDashTab === 'tl_cross' ? 'active' : ''}" onclick="switchDashTab('tl_cross')">2. Cross-Sell Records (Xsell)</button>
+          <button class="nav-pill ${activeDashTab === 'tl_lookup' ? 'active' : ''}" onclick="switchDashTab('tl_lookup')">3. Customer Search</button>
+          <button class="nav-pill ${activeDashTab === 'users' ? 'active' : ''}" onclick="switchDashTab('users')">4. User Management &amp; Approval ${pendingCount > 0 ? `<span class="badge badge-rejected">${pendingCount}</span>` : ""}</button>
+        `;
+      } else if (currentUser.role === "Sup") {
+        html = `
+          <button class="nav-pill ${activeDashTab === 'sup_perf' ? 'active' : ''}" onclick="switchDashTab('sup_perf')">1. Channel Performance</button>
+          <button class="nav-pill ${activeDashTab === 'users' ? 'active' : ''}" onclick="switchDashTab('users')">2. User Management &amp; Approval ${pendingCount > 0 ? `<span class="badge badge-rejected">${pendingCount}</span>` : ""}</button>
+        `;
+      } else {
+        html = `
+          <button class="nav-pill ${activeDashTab === 'sup_perf' ? 'active' : ''}" onclick="switchDashTab('sup_perf')">1. Performance by Channels</button>
+          <button class="nav-pill ${activeDashTab === 'tl_cross' ? 'active' : ''}" onclick="switchDashTab('tl_cross')">2. Cross-Sell Records (Xsell)</button>
+          <button class="nav-pill ${activeDashTab === 'tl_lookup' ? 'active' : ''}" onclick="switchDashTab('tl_lookup')">3. Customer Search</button>
+          <button class="nav-pill ${activeDashTab === 'users' ? 'active' : ''}" onclick="switchDashTab('users')">4. User Management &amp; Approval ${pendingCount > 0 ? `<span class="badge badge-rejected">${pendingCount}</span>` : ""}</button>
+          <button class="nav-pill ${activeDashTab === 'org' ? 'active' : ''}" onclick="switchDashTab('org')">5. Category List</button>
+          <button class="nav-pill ${activeDashTab === 'backup' ? 'active' : ''}" onclick="switchDashTab('backup')">6. Backup &amp; Restore</button>
+        `;
+      }
+      html += `<button class="nav-pill" onclick="openChangePassModal()" style="margin-left:auto;">🔑 Change Password</button>`;
+      document.getElementById("dashboardNav").innerHTML = html;
+    }
+
+    function hideAllDashViews() {
+      ["viewSaSales","viewSaCross","viewSaPerf","viewSaLookup","viewTlPerf","viewTlCross","viewTlLookup","viewSupPerf","viewUsers","viewOrg","viewAdminBackup"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("hidden");
+      });
+    }
+
+    function switchDashTab(tab) {
+      activeDashTab = tab;
+      renderDashboardNav();
+      hideAllDashViews();
+      if (tab === "sa_sales") { document.getElementById("viewSaSales").classList.remove("hidden"); renderSaSalesView(); }
+      else if (tab === "sa_cross") { document.getElementById("viewSaCross").classList.remove("hidden"); renderSaCrossView(); }
+      else if (tab === "sa_perf") { document.getElementById("viewSaPerf").classList.remove("hidden"); renderSaPerfView(); }
+      else if (tab === "sa_lookup") { document.getElementById("viewSaLookup").classList.remove("hidden"); renderSaLookupView(); }
+      else if (tab === "tl_perf") { document.getElementById("viewTlPerf").classList.remove("hidden"); renderTlPerfView(); }
+      else if (tab === "tl_cross") { document.getElementById("viewTlCross").classList.remove("hidden"); initTlCrossFilters(); renderTlCrossView(); }
+      else if (tab === "tl_lookup") { document.getElementById("viewTlLookup").classList.remove("hidden"); initTlLookupFilters(); renderTlLookupView(); }
+      else if (tab === "sup_perf") { document.getElementById("viewSupPerf").classList.remove("hidden"); renderSupPerfView(); }
+      else if (tab === "users") {
+        document.getElementById("viewUsers").classList.remove("hidden");
+        const isAdminUser = currentUser.role === "Admin";
+        document.getElementById("btnAdminCreateUser").classList.toggle("hidden", !isAdminUser);
+        document.getElementById("btnExportExcel").classList.toggle("hidden", !isAdminUser);
+        renderUsersTable();
+      } else if (tab === "org") { document.getElementById("viewOrg").classList.remove("hidden"); renderCatalogManager(); }
+      else if (tab === "backup") { document.getElementById("viewAdminBackup").classList.remove("hidden"); renderBackupView(); }
+    }
+
+    // ==================== CORE DATA ====================
+    const TODAY_DATE = "2026-12-21";
+    const CURRENT_MONTH = "2026-12";
+    const PREV_MONTH = "2026-11";
+    const MONTH_RETENTION_LIMIT = 6;
+
+    let dailySalesDetails = [
+      { id: "ds_1", date: "2026-12-21", time: "10:15:00", updatedAt: "2026-12-21 10:15", saleId: "u4", saleName: "Võ Thị Lan Anh", idCode: "112465", channel: "CS-CENTER1", team: "SF-DAN1", product: "Solar", custName: "Nguyễn Minh Tuấn", custPhone: "0905222556", contractNo: "1005215264", amount: 102.5, relType: "Parent", relName: "Nguyễn Minh Thu", relPhone: "0913456654" },
+      { id: "ds_3", date: "2026-12-21", time: "14:10:33", updatedAt: "2026-12-21 14:10", saleId: "u4b", saleName: "Đặng Quốc Bảo", idCode: "SA-502", channel: "Direct Sales Miền Trung", team: "Team Rồng Vàng", product: "SF.TW", custName: "Phạm Văn Đức", custPhone: "0935666777", contractNo: "1005215288", amount: 35, relType: "Sibling", relName: "Phạm Văn Tâm", relPhone: "0935666888" },
+      { id: "ds_5", date: "2026-12-21", time: "16:05:12", updatedAt: "2026-12-21 16:05", saleId: "u4b", saleName: "Đặng Quốc Bảo", idCode: "SA-502", channel: "Direct Sales Miền Trung", team: "Team Rồng Vàng", product: "PL", custName: "Lê Văn Hòa", custPhone: "0905888999", contractNo: "1005215301", amount: 50, relType: "Spouse", relName: "Lê Thị Nga", relPhone: "0905888111" },
+      { id: "ds_6", date: "2026-12-21", time: "16:20:00", updatedAt: "2026-12-21 16:20", saleId: "u4d", saleName: "Trần Mỹ Linh", idCode: "SA-504", channel: "Direct Sales Miền Trung", team: "Team Rồng Vàng", product: "SF.CD", custName: "Huỳnh Thị Kim", custPhone: "0914222333", contractNo: "1005215310", amount: 28, relType: "Parent", relName: "Huỳnh Văn Bé", relPhone: "0914222444" },
+      { id: "ds_4", date: "2026-12-21", time: "15:25:10", updatedAt: "2026-12-21 15:25", saleId: "u4c", saleName: "Hoàng Gia Huy", idCode: "SA-503", channel: "Direct Sales Miền Trung", team: "Team Sông Hàn", product: "Solar", custName: "Vũ Hoàng Nam", custPhone: "0988777111", contractNo: "1005215299", amount: 85, relType: "Friend", relName: "Đỗ Long", relPhone: "0988777222" }
+    ];
+
+    let dailyRolledUpByDay = [
+      { date: "2026-12-01", saleId: "u4", saleName: "Võ Thị Lan Anh", idCode: "112465", channel: "CS-CENTER1", team: "SF-DAN1", loans: 5, products: { "SF.TW": 20.0, "SF.CD": 45.0, "Solar": 100.0, "Xsell": 60.0, "PL": 25.0, "PL.bundle": 0 }, total: 250.0 },
+      { date: "2026-12-02", saleId: "u4", saleName: "Võ Thị Lan Anh", idCode: "112465", channel: "CS-CENTER1", team: "SF-DAN1", loans: 4, products: { "SF.TW": 0, "SF.CD": 60.0, "Solar": 150.0, "Xsell": 15.0, "PL": 15.0, "PL.bundle": 0 }, total: 240.0 },
+      { date: "2026-12-03", saleId: "u4b", saleName: "Đặng Quốc Bảo", idCode: "SA-502", channel: "Direct Sales Miền Trung", team: "Team Rồng Vàng", loans: 2, products: { "SF.TW": 25, "SF.CD": 0, "Solar": 80, "Xsell": 0, "PL": 0, "PL.bundle": 0 }, total: 105 },
+      { date: "2026-12-10", saleId: "u4d", saleName: "Trần Mỹ Linh", idCode: "SA-504", channel: "Direct Sales Miền Trung", team: "Team Rồng Vàng", loans: 3, products: { "SF.TW": 0, "SF.CD": 40, "Solar": 0, "Xsell": 30, "PL": 20, "PL.bundle": 25 }, total: 115 },
+      { date: "2026-12-19", saleId: "u4b", saleName: "Đặng Quốc Bảo", idCode: "SA-502", channel: "Direct Sales Miền Trung", team: "Team Rồng Vàng", loans: 1, products: { "SF.TW": 0, "SF.CD": 0, "Solar": 0, "Xsell": 40, "PL": 0, "PL.bundle": 0 }, total: 40 }
+    ];
+
+    let compressedM1Daily = [
+      { date: "2026-11-20", saleId: "u4", saleName: "Võ Thị Lan Anh", idCode: "112465", channel: "CS-CENTER1", team: "SF-DAN1", cases: 2, amount: 62, byProduct: "PL: 40, SF.CD: 22", products: { "SF.CD": 22, "SF.TW": 0, "Solar": 0, "PL": 40, "Xsell": 0, "PL.bundle": 0 } },
+      { date: "2026-11-20", saleId: "u4b", saleName: "Đặng Quốc Bảo", idCode: "SA-502", channel: "Direct Sales Miền Trung", team: "Team Rồng Vàng", cases: 4, amount: 145, byProduct: "SF.TW: 45, Solar: 100", products: { "SF.CD": 0, "SF.TW": 45, "Solar": 100, "PL": 0, "Xsell": 0, "PL.bundle": 0 } },
+      { date: "2026-11-25", saleId: "u4d", saleName: "Trần Mỹ Linh", idCode: "SA-504", channel: "Direct Sales Miền Trung", team: "Team Rồng Vàng", cases: 3, amount: 95, byProduct: "PL: 55, Xsell: 40", products: { "SF.CD": 0, "SF.TW": 0, "Solar": 0, "PL": 55, "Xsell": 40, "PL.bundle": 0 } },
+      { date: "2026-11-30", saleId: "u4", saleName: "Võ Thị Lan Anh", idCode: "112465", channel: "CS-CENTER1", team: "SF-DAN1", cases: 3, amount: 95, byProduct: "PL: 60, PL.bundle: 35", products: { "SF.CD": 0, "SF.TW": 0, "Solar": 0, "PL": 60, "Xsell": 0, "PL.bundle": 35 } }
+    ];
+
+    let compressedM2Monthly = [
+      { month: "2026-10", saleId: "u4", saleName: "Võ Thị Lan Anh", idCode: "112465", channel: "CS-CENTER1", team: "SF-DAN1", cases: 12, amount: 340, products: { "SF.CD": 60, "SF.TW": 70, "Solar": 120, "PL": 50, "Xsell": 40, "PL.bundle": 0 } },
+      { month: "2026-10", saleId: "u4b", saleName: "Đặng Quốc Bảo", idCode: "SA-502", channel: "Direct Sales Miền Trung", team: "Team Rồng Vàng", cases: 8, amount: 260, products: { "SF.CD": 50, "SF.TW": 40, "Solar": 90, "PL": 50, "Xsell": 30, "PL.bundle": 0 } },
+      { month: "2026-09", saleId: "u4b", saleName: "Đặng Quốc Bảo", idCode: "SA-502", channel: "Direct Sales Miền Trung", team: "Team Rồng Vàng", cases: 7, amount: 220, products: { "SF.CD": 40, "SF.TW": 35, "Solar": 80, "PL": 35, "Xsell": 30, "PL.bundle": 0 } },
+      { month: "2026-09", saleId: "u4", saleName: "Võ Thị Lan Anh", idCode: "112465", channel: "CS-CENTER1", team: "SF-DAN1", cases: 10, amount: 295, products: { "SF.CD": 50, "SF.TW": 55, "Solar": 100, "PL": 45, "Xsell": 45, "PL.bundle": 0 } },
+      { month: "2026-08", saleId: "u4", saleName: "Võ Thị Lan Anh", idCode: "112465", channel: "CS-CENTER1", team: "SF-DAN1", cases: 11, amount: 310, products: { "SF.CD": 40, "SF.TW": 60, "Solar": 110, "PL": 60, "Xsell": 40, "PL.bundle": 0 } },
+      { month: "2026-07", saleId: "u4", saleName: "Võ Thị Lan Anh", idCode: "112465", channel: "CS-CENTER1", team: "SF-DAN1", cases: 9, amount: 260, products: { "SF.CD": 35, "SF.TW": 50, "Solar": 95, "PL": 45, "Xsell": 35, "PL.bundle": 0 } }
+    ];
+
+    let customerVault = [
+      { date: "2026-12-21", custName: "Nguyễn Minh Tuấn", contractNo: "1005215264", custPhone: "0905222556", relType: "Parent", relName: "Nguyễn Minh Thu", relPhone: "0913456654", saleId: "u4", saleName: "Võ Thị Lan Anh", idCode: "112465", team: "SF-DAN1", channel: "CS-CENTER1" },
+      { date: "2026-12-19", custName: "Lê Quốc Việt", contractNo: "1005214901", custPhone: "0906444555", relType: "Sibling", relName: "Lê Văn Bình", relPhone: "0906444556", saleId: "u4", saleName: "Võ Thị Lan Anh", idCode: "112465", team: "SF-DAN1", channel: "CS-CENTER1" },
+      { date: "2026-12-21", custName: "Phạm Văn Đức", contractNo: "1005215288", custPhone: "0935666777", relType: "Sibling", relName: "Phạm Văn Tâm", relPhone: "0935666888", saleId: "u4b", saleName: "Đặng Quốc Bảo", idCode: "SA-502", team: "Team Rồng Vàng", channel: "Direct Sales Miền Trung" },
+      { date: "2026-12-21", custName: "Lê Văn Hòa", contractNo: "1005215301", custPhone: "0905888999", relType: "Spouse", relName: "Lê Thị Nga", relPhone: "0905888111", saleId: "u4b", saleName: "Đặng Quốc Bảo", idCode: "SA-502", team: "Team Rồng Vàng", channel: "Direct Sales Miền Trung" },
+      { date: "2026-12-21", custName: "Huỳnh Thị Kim", contractNo: "1005215310", custPhone: "0914222333", relType: "Parent", relName: "Huỳnh Văn Bé", relPhone: "0914222444", saleId: "u4d", saleName: "Trần Mỹ Linh", idCode: "SA-504", team: "Team Rồng Vàng", channel: "Direct Sales Miền Trung" },
+      { date: "2026-11-20", custName: "Ngô Văn Khánh", contractNo: "1005209888", custPhone: "0911222999", relType: "Spouse", relName: "Ngô Thị Mai", relPhone: "0911222888", saleId: "u4", saleName: "Võ Thị Lan Anh", idCode: "112465", team: "SF-DAN1", channel: "CS-CENTER1" }
+    ];
+
+    let crossSellRecords = [
+      { id: "cs_1", date: "2026-12-21", month: "2026-12", time: "10:15:00", updatedAt: "2026-12-21 10:15:00", saleId: "u4", saleName: "Võ Thị Lan Anh", idCode: "112465", channel: "CS-CENTER1", team: "SF-DAN1", oldContract: "1005215264", custName: "Nguyễn Minh Tuấn", custPhone: "0905222556", status: "Answered - Considering" },
+      { id: "cs_2", date: "2026-12-21", month: "2026-12", time: "11:05:20", updatedAt: "2026-12-21 11:05:20", saleId: "u4", saleName: "Võ Thị Lan Anh", idCode: "112465", channel: "CS-CENTER1", team: "SF-DAN1", oldContract: "1005214881", custName: "Lê Thị Mai", custPhone: "0912345678", status: "Interested - Processing" },
+      { id: "cs_3", date: "2026-12-21", month: "2026-12", time: "13:50:11", updatedAt: "2026-12-21 13:50:11", saleId: "u4b", saleName: "Đặng Quốc Bảo", idCode: "SA-502", channel: "Direct Sales Miền Trung", team: "Team Rồng Vàng", oldContract: "1005212210", custName: "Phan Văn An", custPhone: "0934999000", status: "No Answer" },
+      { id: "cs_4", date: "2026-12-21", month: "2026-12", time: "14:20:05", updatedAt: "2026-12-21 14:20:05", saleId: "u4d", saleName: "Trần Mỹ Linh", idCode: "SA-504", channel: "Direct Sales Miền Trung", team: "Team Rồng Vàng", oldContract: "1005213455", custName: "Trương Thị Hồng", custPhone: "0905777888", status: "Interested - Processing" },
+      { id: "cs_6", date: "2026-12-19", month: "2026-12", time: "09:45:00", updatedAt: "2026-12-19 09:45:00", saleId: "u4b", saleName: "Đặng Quốc Bảo", idCode: "SA-502", channel: "Direct Sales Miền Trung", team: "Team Rồng Vàng", oldContract: "1005211002", custName: "Võ Văn Long", custPhone: "0935111222", status: "Answered - Considering" },
+      { id: "cs_5", date: "2026-11-28", month: "2026-11", time: "10:00:00", updatedAt: "2026-11-28 10:00:00", saleId: "u4b", saleName: "Đặng Quốc Bảo", idCode: "SA-502", channel: "Direct Sales Miền Trung", team: "Team Rồng Vàng", oldContract: "1005208821", custName: "Đỗ Văn Quân", custPhone: "0908333444", status: "Answered - Not Interested" }
+    ];
+
+    function getMainProductList() {
+      const cat = dynamicCatalogs.find(c => c.id === "cat_product");
+      return (cat && cat.type === "flat" && Array.isArray(cat.items)) ? cat.items : ["Solar", "SF.TW", "SF.CD", "Xsell", "PL", "PL bundle"];
+    }
+    function nowTimeStr() { return new Date().toLocaleTimeString("en-GB", { hour12: false }); }
+    function normalizeProdKey(p) {
+      const s = String(p || "").trim().toLowerCase();
+      if (s === "cd" || s === "sf.cd") return "SF.CD";
+      if (s === "tw" || s === "sf.tw") return "SF.TW";
+      if (s === "solar") return "Solar";
+      if (s === "pl") return "PL";
+      if (s === "xsell" || s === "x-sell") return "Xsell";
+      if (s === "bundle pl" || s === "pl.bundle" || s === "pl bundle") return "PL.bundle";
+      return p;
+    }
+
+    function getDaysInMonth(yearMonth) {
+      const [y, m] = yearMonth.split("-").map(Number);
+      return new Date(y, m, 0).getDate();
+    }
+    function getRecentMonthWindow(refMonth, count = MONTH_RETENTION_LIMIT) {
+      const [y, m] = refMonth.split("-").map(Number);
+      const shortNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      const res = [];
+      for (let i = 0; i < count; i++) {
+        const dt = new Date(y, m - 1 - i, 1);
+        res.push({ key: `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}`, label: `${shortNames[dt.getMonth()]}'${String(dt.getFullYear()).slice(2)}` });
+      }
+      return res;
+    }
+    function pruneOldMonthlyData(keepMonths = MONTH_RETENTION_LIMIT) {
+      const allowed = new Set(getRecentMonthWindow(CURRENT_MONTH, keepMonths).map(m => m.key));
+      compressedM2Monthly = compressedM2Monthly.filter(r => allowed.has(r.month));
+      compressedM1Daily = compressedM1Daily.filter(r => allowed.has((r.date || "").slice(0, 7)));
+      dailyRolledUpByDay = dailyRolledUpByDay.filter(r => allowed.has((r.date || "").slice(0, 7)));
+    }
+
+    // ==================== SHARED DAILY + 6M MATRIX BUILDER ====================
+    function renderPerfMatrices(dailyTableId, recent6MTableId, matchSaleFn) {
+      pruneOldMonthlyData(MONTH_RETENTION_LIMIT);
+      const [curYear, curMonthNum] = CURRENT_MONTH.split("-");
+      const totalDaysInMonth = getDaysInMonth(CURRENT_MONTH);
+      const todayDayNum = TODAY_DATE.startsWith(`${CURRENT_MONTH}-`) ? parseInt(TODAY_DATE.slice(8, 10), 10) : -1;
+      const rowSpecs = [
+        { key: "loans", label: "#Loan", isVol: false },
+        { key: "SF.TW", label: "Vol. TW", isVol: true },
+        { key: "SF.CD", label: "Vol. CD", isVol: true },
+        { key: "Solar", label: "Solar", isVol: true },
+        { key: "Xsell", label: "Xsell", isVol: true },
+        { key: "PL", label: "PL", isVol: true },
+        { key: "PL.bundle", label: "PL bundle", isVol: true }
+      ];
+      const days = {};
+      for (let d = 1; d <= totalDaysInMonth; d++) days[d] = { loans: 0, "SF.TW": 0, "SF.CD": 0, "Solar": 0, "Xsell": 0, "PL": 0, "PL.bundle": 0, total: 0 };
+
+      dailyRolledUpByDay.forEach(r => {
+        if (!matchSaleFn(r.saleId) || !r.date.startsWith(`${CURRENT_MONTH}-`)) return;
+        const d = parseInt(r.date.slice(8, 10), 10); if (!days[d]) return;
+        days[d].loans += r.loans || 0;
+        ["SF.TW","SF.CD","Solar","Xsell","PL","PL.bundle"].forEach(k => { const v = Number(r.products?.[k] || 0); days[d][k] += v; days[d].total += v; });
+      });
+      dailySalesDetails.forEach(r => {
+        if (!matchSaleFn(r.saleId) || !r.date.startsWith(`${CURRENT_MONTH}-`)) return;
+        const d = parseInt(r.date.slice(8, 10), 10); if (!days[d]) return;
+        const k = normalizeProdKey(r.product), v = Number(r.amount) || 0;
+        days[d].loans += 1; if (days[d][k] !== undefined) days[d][k] += v; days[d].total += v;
+      });
+
+      const displayDays = Array.from({ length: totalDaysInMonth }, (_, i) => i + 1);
+      const mtd = { loans: 0, "SF.TW": 0, "SF.CD": 0, "Solar": 0, "Xsell": 0, "PL": 0, "PL.bundle": 0, total: 0 };
+      displayDays.forEach(d => {
+        mtd.loans += days[d].loans;
+        ["SF.TW","SF.CD","Solar","Xsell","PL","PL.bundle"].forEach(k => mtd[k] += days[d][k]);
+        mtd.total += days[d].total;
+      });
+
+      const fmtVal = (val, isVol, emptyAs = "") => isVol ? formatVol(val, emptyAs) : formatLoans(val, emptyAs);
+      const getDayColClass = d => {
+        if (d === todayDayNum) return "today-col";
+        const dow = new Date(Number(curYear), Number(curMonthNum) - 1, d).getDay();
+        return (dow === 0 || dow === 6) ? "weekend-col" : "";
+      };
+
+      document.getElementById(dailyTableId).innerHTML = `
+        <thead><tr><th class="item-col">Metric</th>${displayDays.map(d => `<th class="num ${getDayColClass(d)}">${d}</th>`).join("")}<th class="num mtd-col">MTD</th></tr></thead>
+        <tbody>
+          ${rowSpecs.map(s => `<tr><td class="item-col">${s.label}</td>${displayDays.map(d => `<td class="num ${getDayColClass(d)}">${fmtVal(days[d][s.key], s.isVol)}</td>`).join("")}<td class="num mtd-col">${fmtVal(mtd[s.key], s.isVol, "-")}</td></tr>`).join("")}
+          <tr class="sa-grand"><td class="item-col">Grand Total</td>${displayDays.map(d => `<td class="num ${getDayColClass(d)}">${formatVol(days[d].total, "-")}</td>`).join("")}<td class="num mtd-col">${formatVol(mtd.total, "-")}</td></tr>
+        </tbody>
+      `;
+
+      const months = getRecentMonthWindow(CURRENT_MONTH, MONTH_RETENTION_LIMIT);
+      const mData = {};
+      months.forEach(m => { mData[m.key] = { loans: 0, "SF.TW": 0, "SF.CD": 0, "Solar": 0, "Xsell": 0, "PL": 0, "PL.bundle": 0, total: 0 }; });
+      mData[CURRENT_MONTH] = { ...mtd };
+      compressedM1Daily.forEach(r => {
+        if (!matchSaleFn(r.saleId)) return;
+        const mk = (r.date || "").slice(0, 7); if (!mData[mk] || mk === CURRENT_MONTH) return;
+        mData[mk].loans += r.cases || 0;
+        ["SF.TW","SF.CD","Solar","Xsell","PL","PL.bundle"].forEach(k => { mData[mk][k] += Number(r.products?.[k] || 0); });
+        mData[mk].total += Number(r.amount || 0);
+      });
+      compressedM2Monthly.forEach(r => {
+        if (!matchSaleFn(r.saleId) || !mData[r.month] || r.month === CURRENT_MONTH) return;
+        mData[r.month].loans += r.cases || 0;
+        ["SF.TW","SF.CD","Solar","Xsell","PL","PL.bundle"].forEach(k => { mData[r.month][k] += Number(r.products?.[k] || 0); });
+        mData[r.month].total += Number(r.amount || 0);
+      });
+
+      document.getElementById(recent6MTableId).innerHTML = `
+        <thead><tr><th class="item-col">Last 6 Months</th>${months.map(m => `<th class="num">${m.label}</th>`).join("")}</tr></thead>
+        <tbody>
+          ${rowSpecs.map(s => `<tr><td class="item-col">${s.label}</td>${months.map(m => `<td class="num">${fmtVal(mData[m.key][s.key], s.isVol)}</td>`).join("")}</tr>`).join("")}
+          <tr class="sa-grand"><td class="item-col">Grand Total</td>${months.map(m => `<td class="num">${formatVol(mData[m.key].total, "-")}</td>`).join("")}</tr>
+        </tbody>
+      `;
+    }
+
+    // ==================== SA VIEWS ====================
+    function renderSaSalesView() {
+      const sel = document.getElementById("saDsProduct"), prods = getMainProductList(), prev = sel.value;
+      sel.innerHTML = prods.map(p => `<option value="${p}">${p}</option>`).join("");
+      if (prev && prods.includes(prev)) sel.value = prev;
+      const list = dailySalesDetails.filter(r => r.saleId === currentUser.id && r.date === TODAY_DATE);
+      document.getElementById("saDsTableBody").innerHTML = list.length === 0
+        ? `<tr><td colspan="11" style="text-align:center;color:var(--text-muted);padding:16px;">No sales entries recorded for ${formatShortDate(TODAY_DATE)}.</td></tr>`
+        : list.map(r => `<tr><td>${formatShortDate(r.date)}</td><td>${(r.time||"").slice(0,5)}</td><td>${r.product}</td><td style="font-weight:600;">${r.custName}</td><td>${r.contractNo}</td><td>${r.custPhone}</td><td class="num">${formatVol(r.amount, "0.0")}</td><td>${r.relType||""}</td><td>${r.relName||""}</td><td>${r.relPhone||""}</td><td style="text-align:center;"><button type="button" class="sa-action-link" onclick="editSaSale('${r.id}')">Edit</button></td></tr>`).join("");
+    }
+    function submitSaSale() {
+      const editId = document.getElementById("saDsEditId").value, custName = document.getElementById("saDsCustName").value.trim();
+      const product = document.getElementById("saDsProduct").value, contractNo = document.getElementById("saDsContractNo").value.trim();
+      const custPhone = document.getElementById("saDsCustPhone").value.trim(), amount = parseFloat(document.getElementById("saDsAmount").value);
+      const relType = document.getElementById("saDsRelType").value, relName = document.getElementById("saDsRelName").value.trim(), relPhone = document.getElementById("saDsRelPhone").value.trim();
+      const fb = document.getElementById("saDsFeedback");
+      if (!custName || !product || !contractNo || !custPhone || isNaN(amount) || amount <= 0) { fb.innerHTML = `<div class="alert-inline alert-danger">Please enter all required information with a valid volume.</div>`; return; }
+      const timeStr = nowTimeStr(), stamp = `${TODAY_DATE} ${timeStr.slice(0,5)}`;
+      if (editId) {
+        const idx = dailySalesDetails.findIndex(x => x.id === editId);
+        if (idx !== -1) dailySalesDetails[idx] = { ...dailySalesDetails[idx], product, custName, custPhone, contractNo, amount, relType, relName, relPhone, updatedAt: stamp };
+        fb.innerHTML = `<div class="alert-inline alert-success">✅ Entry updated at ${timeStr.slice(0,5)}.</div>`;
+      } else {
+        dailySalesDetails.unshift({ id: "ds_" + Date.now(), date: TODAY_DATE, time: timeStr, updatedAt: stamp, saleId: currentUser.id, saleName: currentUser.name, idCode: currentUser.idCode, channel: currentUser.channel, team: currentUser.team || "", product, custName, custPhone, contractNo, amount, relType, relName, relPhone });
+        customerVault.unshift({ date: TODAY_DATE, custName, contractNo, custPhone, relType, relName, relPhone, saleId: currentUser.id, saleName: currentUser.name, idCode: currentUser.idCode, team: currentUser.team || "", channel: currentUser.channel });
+        fb.innerHTML = `<div class="alert-inline alert-success">✅ New entry saved at ${timeStr.slice(0,5)}.</div>`;
+      }
+      resetSaSaleForm(false); renderSaSalesView();
+    }
+    function editSaSale(id) {
+      const r = dailySalesDetails.find(x => x.id === id); if (!r) return;
+      document.getElementById("saDsEditId").value = r.id; document.getElementById("saDsCustName").value = r.custName;
+      document.getElementById("saDsProduct").value = r.product; document.getElementById("saDsContractNo").value = r.contractNo;
+      document.getElementById("saDsCustPhone").value = r.custPhone; document.getElementById("saDsAmount").value = r.amount;
+      document.getElementById("saDsRelType").value = r.relType || "Parent"; document.getElementById("saDsRelName").value = r.relName || ""; document.getElementById("saDsRelPhone").value = r.relPhone || "";
+      document.getElementById("saSalesFormTitle").textContent = "EDIT DAILY SALES ENTRY"; document.getElementById("saDsSubmitBtn").textContent = "Update Entry";
+    }
+    function resetSaSaleForm(clearMsg = true) {
+      ["saDsEditId","saDsCustName","saDsContractNo","saDsCustPhone","saDsAmount","saDsRelName","saDsRelPhone"].forEach(id => document.getElementById(id).value = "");
+      document.getElementById("saSalesFormTitle").textContent = "DAILY SALES ENTRY"; document.getElementById("saDsSubmitBtn").textContent = "Save Entry";
+      if (clearMsg) document.getElementById("saDsFeedback").innerHTML = "";
+    }
+    function renderSaCrossView() {
+      const list = crossSellRecords.filter(r => r.saleId === currentUser.id && r.date === TODAY_DATE);
+      document.getElementById("saCsTableBody").innerHTML = list.length === 0
+        ? `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:16px;">No cross-sell calls logged for ${formatShortDate(TODAY_DATE)}.</td></tr>`
+        : list.map(r => `<tr><td>${formatShortDate(r.date)}</td><td>${(r.time||"").slice(0,5)}</td><td style="font-weight:600;">${r.custName}</td><td>${r.oldContract}</td><td>${r.custPhone}</td><td>${r.status}</td><td style="text-align:center;"><button type="button" class="sa-action-link" onclick="editSaCross('${r.id}')">Edit</button></td></tr>`).join("");
+    }
+    function submitSaCross() {
+      const editId = document.getElementById("saCsEditId").value, custName = document.getElementById("saCsCustName").value.trim();
+      const oldContract = document.getElementById("saCsOldContract").value.trim(), custPhone = document.getElementById("saCsCustPhone").value.trim();
+      const status = document.getElementById("saCsStatus").value, fb = document.getElementById("saCsFeedback");
+      if (!custName || !oldContract || !custPhone) { fb.innerHTML = `<div class="alert-inline alert-danger">Please fill in all required fields.</div>`; return; }
+      const timeStr = nowTimeStr(), stamp = `${TODAY_DATE} ${timeStr}`;
+      if (editId) {
+        const idx = crossSellRecords.findIndex(x => x.id === editId);
+        if (idx !== -1) crossSellRecords[idx] = { ...crossSellRecords[idx], custName, oldContract, custPhone, status, updatedAt: stamp };
+        fb.innerHTML = `<div class="alert-inline alert-success">✅ Call status updated at ${timeStr.slice(0,5)}.</div>`;
+      } else {
+        crossSellRecords.unshift({ id: "cs_" + Date.now(), date: TODAY_DATE, month: CURRENT_MONTH, time: timeStr, updatedAt: stamp, saleId: currentUser.id, saleName: currentUser.name, idCode: currentUser.idCode, channel: currentUser.channel, team: currentUser.team || "", oldContract, custName, custPhone, status });
+        fb.innerHTML = `<div class="alert-inline alert-success">✅ Cross-sell call saved at ${timeStr.slice(0,5)}.</div>`;
+      }
+      resetSaCrossForm(false); renderSaCrossView();
+    }
+    function editSaCross(id) {
+      const r = crossSellRecords.find(x => x.id === id); if (!r) return;
+      document.getElementById("saCsEditId").value = r.id; document.getElementById("saCsCustName").value = r.custName;
+      document.getElementById("saCsOldContract").value = r.oldContract; document.getElementById("saCsCustPhone").value = r.custPhone;
+      document.getElementById("saCsStatus").value = r.status;
+      document.getElementById("saCrossFormTitle").textContent = "EDIT CROSS-SELL CALL LOG"; document.getElementById("saCsSubmitBtn").textContent = "Update Log";
+    }
+    function resetSaCrossForm(clearMsg = true) {
+      ["saCsEditId","saCsCustName","saCsOldContract","saCsCustPhone"].forEach(id => document.getElementById(id).value = "");
+      document.getElementById("saCrossFormTitle").textContent = "DAILY CASH LOAN CROSS-SELL ENTRY"; document.getElementById("saCsSubmitBtn").textContent = "Save Call Log";
+      if (clearMsg) document.getElementById("saCsFeedback").innerHTML = "";
+    }
+    function renderSaPerfView() {
+      document.getElementById("saPerfTitle").textContent = `PERSONAL PERFORMANCE - ${getMonthLabel(CURRENT_MONTH)}`;
+      document.getElementById("saPerfSubline").textContent = `${currentUser.name.toUpperCase()} • ${currentUser.idCode} • ${currentUser.channel} • ${currentUser.team || "—"}`;
+      renderPerfMatrices("saPerfDailyMatrix", "saPerfRecent6M", saleId => saleId === currentUser.id);
+    }
+    function renderSaLookupView() {
+      const q = (document.getElementById("saLookupInput").value || "").trim().toLowerCase();
+      let rows = customerVault.filter(r => r.saleId === currentUser.id);
+      if (q) rows = rows.filter(r => (r.custName||"").toLowerCase().includes(q) || (r.contractNo||"").toLowerCase().includes(q) || (r.custPhone||"").toLowerCase().includes(q));
+      document.getElementById("saLookupCountLabel").textContent = `Showing ${rows.length} customer record(s)`;
+      document.getElementById("saLookupTableBody").innerHTML = rows.length === 0
+        ? `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:16px;">No matching customers found.</td></tr>`
+        : rows.map(r => `<tr><td style="font-weight:600;">${r.custName}</td><td>${r.contractNo}</td><td>${r.custPhone}</td><td>${r.relType||"—"}</td><td>${r.relName||"—"}</td><td>${r.relPhone||"—"}</td></tr>`).join("");
+    }
+
+    // ==================== TL VIEWS ====================
+    function getTlTeamSAs() {
+      return users.filter(u => u.role === "SA" && u.channel === currentUser.channel && u.team === currentUser.team);
+    }
+    function setTlPerfFilterAllMonth() {
+      tlPerfFilterMode = "MTD";
+      renderTlPerfView();
+    }
+    function renderTlPerfView() {
+      const dayInput = document.getElementById("tlPerfDayFilter");
+      const activeEl = document.activeElement;
+      if (activeEl === dayInput) tlPerfFilterMode = "DAY";
+      const selDate = dayInput.value || TODAY_DATE;
+      document.getElementById("tlPerfTitle").textContent = `TEAM PERFORMANCE - ${getMonthLabel(CURRENT_MONTH)}`;
+      document.getElementById("tlPerfSubline").textContent =
+        `${currentUser.name.toUpperCase()} (TL) • ${currentUser.idCode} • ${currentUser.channel} • ${currentUser.team || "—"}`;
+
+      const teamSAs = getTlTeamSAs().filter(u => u.status === "Active");
+      const saIdSet = new Set(teamSAs.map(s => s.id));
+
+      const grand = { loans: 0, "SF.TW": 0, "SF.CD": 0, "Solar": 0, "Xsell": 0, "PL": 0, "PL.bundle": 0, total: 0 };
+      const saRowsHtml = teamSAs.map(sa => {
+        const b = { loans: 0, "SF.TW": 0, "SF.CD": 0, "Solar": 0, "Xsell": 0, "PL": 0, "PL.bundle": 0, total: 0 };
+        dailySalesDetails.forEach(r => {
+          if (r.saleId !== sa.id) return;
+          if (tlPerfFilterMode === "DAY" ? r.date !== selDate : !r.date.startsWith(`${CURRENT_MONTH}-`)) return;
+          const k = normalizeProdKey(r.product), v = Number(r.amount) || 0;
+          b.loans += 1; if (b[k] !== undefined) b[k] += v; b.total += v;
+        });
+        dailyRolledUpByDay.forEach(r => {
+          if (r.saleId !== sa.id) return;
+          if (tlPerfFilterMode === "DAY" ? r.date !== selDate : !r.date.startsWith(`${CURRENT_MONTH}-`)) return;
+          b.loans += r.loans || 0;
+          ["SF.TW","SF.CD","Solar","Xsell","PL","PL.bundle"].forEach(k => { const v = Number(r.products?.[k] || 0); b[k] += v; b.total += v; });
+        });
+        grand.loans += b.loans;
+        ["SF.TW","SF.CD","Solar","Xsell","PL","PL.bundle"].forEach(k => grand[k] += b[k]);
+        grand.total += b.total;
+
+        return `
+          <tr>
+            <td style="font-weight:600;">${sa.idCode}</td>
+            <td style="font-weight:600;">${sa.name}</td>
+            <td>${getStatusBadge(sa.status)}</td>
+            <td class="num">${formatLoans(b.loans)}</td>
+            <td class="num">${formatVol(b["SF.TW"])}</td>
+            <td class="num">${formatVol(b["SF.CD"])}</td>
+            <td class="num">${formatVol(b["Solar"])}</td>
+            <td class="num">${formatVol(b["Xsell"])}</td>
+            <td class="num">${formatVol(b["PL"])}</td>
+            <td class="num">${formatVol(b["PL.bundle"])}</td>
+            <td class="num" style="font-weight:700;">${formatVol(b.total, "-")}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const filterLabel = tlPerfFilterMode === "DAY" ? `${formatShortDate(selDate)}` : `${getMonthLabel(CURRENT_MONTH)} MTD`;
+      document.getElementById("tlPerfSaDetailTable").innerHTML = `
+        <thead>
+          <tr>
+            <th>SA ID Code</th>
+            <th>SA Name</th>
+            <th>Status</th>
+            <th class="num">#Loan</th>
+            <th class="num">Vol. TW</th>
+            <th class="num">Vol. CD</th>
+            <th class="num">Solar</th>
+            <th class="num">Xsell</th>
+            <th class="num">PL</th>
+            <th class="num">PL bundle</th>
+            <th class="num">Total Vol</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${saRowsHtml || `<tr><td colspan="11" style="text-align:center;color:var(--text-muted);padding:14px;">No active Sale Agents in this team.</td></tr>`}
+          <tr class="sa-grand">
+            <td colspan="3">Grand Total (${filterLabel})</td>
+            <td class="num">${formatLoans(grand.loans, "0")}</td>
+            <td class="num">${formatVol(grand["SF.TW"], "-")}</td>
+            <td class="num">${formatVol(grand["SF.CD"], "-")}</td>
+            <td class="num">${formatVol(grand["Solar"], "-")}</td>
+            <td class="num">${formatVol(grand["Xsell"], "-")}</td>
+            <td class="num">${formatVol(grand["PL"], "-")}</td>
+            <td class="num">${formatVol(grand["PL.bundle"], "-")}</td>
+            <td class="num">${formatVol(grand.total, "-")}</td>
+          </tr>
+        </tbody>
+      `;
+
+      renderPerfMatrices("tlPerfDailyMatrix", "tlPerfRecent6M", saleId => saIdSet.has(saleId));
+    }
+
+    // ==================== TL & ADMIN: CROSS-SELL RECORDS (XSELL) ====================
+    function initTlCrossFilters() {
+      const isAdmin = currentUser && currentUser.role === "Admin";
+      const adminWrap = document.getElementById("tlCsAdminFilters");
+      adminWrap.classList.toggle("hidden", !isAdmin);
+      document.getElementById("tlCrossTitle").textContent = isAdmin
+        ? "CROSS-SELL RECORDS (XSELL) — ALL CHANNELS"
+        : "CROSS-SELL RECORDS (XSELL)";
+
+      if (isAdmin) {
+        const chSel = document.getElementById("tlCsChannelFilter");
+        const prevCh = chSel.value || "ALL";
+        chSel.innerHTML = `<option value="ALL">All Channels</option>` +
+          orgData.channels.map(c => `<option value="${c.name}">${c.name}</option>`).join("");
+        chSel.value = [...chSel.options].some(o => o.value === prevCh) ? prevCh : "ALL";
+        onTlCsChannelChange(false);
+
+        document.getElementById("tlCsTableHead").innerHTML = `
+          <tr>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Channel</th>
+            <th>Team</th>
+            <th>SA ID Code</th>
+            <th>SA Name</th>
+            <th>Client Name</th>
+            <th>Agreement No.</th>
+            <th>Mobile</th>
+            <th>Status</th>
+          </tr>`;
+      } else {
+        document.getElementById("tlCsTableHead").innerHTML = `
+          <tr>
+            <th>Date</th>
+            <th>Time</th>
+            <th>SA ID Code</th>
+            <th>SA Name</th>
+            <th>Client Name</th>
+            <th>Agreement No.</th>
+            <th>Mobile</th>
+            <th>Status</th>
+          </tr>`;
+      }
+    }
+
+    function onTlCsChannelChange(shouldRender = true) {
+      const chName = document.getElementById("tlCsChannelFilter").value;
+      const tSel = document.getElementById("tlCsTeamFilter");
+      const prevTeam = tSel.value || "ALL";
+      let teams = [];
+      if (chName === "ALL") {
+        orgData.channels.forEach(c => c.teams.forEach(t => { if (!teams.includes(t)) teams.push(t); }));
+      } else {
+        const ch = orgData.channels.find(c => c.name === chName);
+        teams = ch ? ch.teams : [];
+      }
+      tSel.innerHTML = `<option value="ALL">All Teams</option>` + teams.map(t => `<option value="${t}">${t}</option>`).join("");
+      tSel.value = [...tSel.options].some(o => o.value === prevTeam) ? prevTeam : "ALL";
+      if (shouldRender) renderTlCrossView();
+    }
+
+    function onTlCsMonthChange() {
+      const m = document.getElementById("tlCsMonthFilter").value;
+      const dEl = document.getElementById("tlCsDateFilter");
+      if (dEl.value && !dEl.value.startsWith(m)) dEl.value = "";
+      renderTlCrossView();
+    }
+    function clearTlCsDateFilter() {
+      document.getElementById("tlCsDateFilter").value = "";
+      renderTlCrossView();
+    }
+    function getTlCrossFilteredRows() {
+      const isAdmin = currentUser && currentUser.role === "Admin";
+      const month = document.getElementById("tlCsMonthFilter").value || "";
+      const date = document.getElementById("tlCsDateFilter").value || "";
+      const q = (document.getElementById("tlCsSearch").value || "").trim().toLowerCase();
+
+      let rows = [];
+      if (isAdmin) {
+        const chFilter = document.getElementById("tlCsChannelFilter")?.value || "ALL";
+        const tmFilter = document.getElementById("tlCsTeamFilter")?.value || "ALL";
+        rows = crossSellRecords.slice();
+        if (chFilter !== "ALL") rows = rows.filter(r => r.channel === chFilter);
+        if (tmFilter !== "ALL") rows = rows.filter(r => r.team === tmFilter);
+      } else {
+        rows = crossSellRecords.filter(r => r.channel === currentUser.channel && r.team === currentUser.team);
+      }
+
+      if (date) rows = rows.filter(r => r.date === date);
+      else if (month) rows = rows.filter(r => r.month === month);
+
+      if (q) {
+        rows = rows.filter(r =>
+          (r.custName||"").toLowerCase().includes(q) ||
+          (r.oldContract||"").toLowerCase().includes(q) ||
+          (r.custPhone||"").toLowerCase().includes(q) ||
+          (r.saleName||"").toLowerCase().includes(q) ||
+          (r.idCode||"").toLowerCase().includes(q) ||
+          (r.team||"").toLowerCase().includes(q) ||
+          (r.channel||"").toLowerCase().includes(q)
+        );
+      }
+      return rows;
+    }
+    function renderTlCrossView() {
+      const isAdmin = currentUser && currentUser.role === "Admin";
+      const month = document.getElementById("tlCsMonthFilter").value || CURRENT_MONTH;
+      const rows = getTlCrossFilteredRows();
+      document.getElementById("tlCsCountBadge").textContent = `${rows.length} record(s)`;
+
+      const isCurrentMonth = month === CURRENT_MONTH;
+      const btnExp = document.getElementById("btnTlExportXsell");
+      const notice = document.getElementById("tlCsExportNotice");
+
+      if (isAdmin) {
+        btnExp.disabled = false;
+        notice.classList.add("hidden");
+      } else {
+        btnExp.disabled = !isCurrentMonth;
+        if (!isCurrentMonth) {
+          notice.classList.remove("hidden");
+          notice.innerHTML = `<div class="alert-inline alert-warning">Note: Team Leaders can only export Xsell records for the <strong>current month (${CURRENT_MONTH})</strong>.</div>`;
+        } else {
+          notice.classList.add("hidden");
+        }
+      }
+
+      const colspan = isAdmin ? 10 : 8;
+      document.getElementById("tlCsTableBody").innerHTML = rows.length === 0
+        ? `<tr><td colspan="${colspan}" style="text-align:center;color:var(--text-muted);padding:16px;">No Xsell records match the current filters.</td></tr>`
+        : rows.map(r => isAdmin ? `
+          <tr>
+            <td>${formatShortDate(r.date)}</td>
+            <td>${(r.time||"").slice(0,5)}</td>
+            <td>${r.channel || "—"}</td>
+            <td>${r.team || "—"}</td>
+            <td style="font-weight:600;">${r.idCode}</td>
+            <td>${r.saleName}</td>
+            <td style="font-weight:600;">${r.custName}</td>
+            <td>${r.oldContract}</td>
+            <td>${r.custPhone}</td>
+            <td>${r.status}</td>
+          </tr>
+        ` : `
+          <tr>
+            <td>${formatShortDate(r.date)}</td>
+            <td>${(r.time||"").slice(0,5)}</td>
+            <td style="font-weight:600;">${r.idCode}</td>
+            <td>${r.saleName}</td>
+            <td style="font-weight:600;">${r.custName}</td>
+            <td>${r.oldContract}</td>
+            <td>${r.custPhone}</td>
+            <td>${r.status}</td>
+          </tr>
+        `).join("");
+    }
+    function exportTlCrossExcel() {
+      const isAdmin = currentUser && currentUser.role === "Admin";
+      const month = document.getElementById("tlCsMonthFilter").value || CURRENT_MONTH;
+      if (!isAdmin && month !== CURRENT_MONTH) return;
+      const rows = getTlCrossFilteredRows();
+      if (rows.length === 0) { alert("No records available to export."); return; }
+
+      const headers = isAdmin
+        ? ["Date", "Time", "Channel", "Team", "SA ID Code", "SA Name", "Client Name", "Agreement No.", "Mobile", "Status"]
+        : ["Date", "Time", "SA ID Code", "SA Name", "Client Name", "Agreement No.", "Mobile", "Status"];
+      const csvRows = [headers.join(",")];
+      rows.forEach(r => {
+        const vals = isAdmin
+          ? [formatShortDate(r.date), (r.time||"").slice(0,5), r.channel||"", r.team||"", r.idCode, r.saleName, r.custName, r.oldContract, `'${r.custPhone}`, r.status]
+          : [formatShortDate(r.date), (r.time||"").slice(0,5), r.idCode, r.saleName, r.custName, r.oldContract, `'${r.custPhone}`, r.status];
+        csvRows.push(vals.map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
+      });
+      const blob = new Blob(["\uFEFF" + csvRows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      const scopeTag = isAdmin ? "ALL_CHANNELS" : currentUser.team.replace(/\s+/g,"_");
+      a.download = `Xsell_Records_${scopeTag}_${month || "ALL"}.csv`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // ==================== TL & ADMIN: CUSTOMER SEARCH ====================
+    function initTlLookupFilters() {
+      const isAdmin = currentUser && currentUser.role === "Admin";
+      const adminWrap = document.getElementById("tlLookupAdminFilters");
+      adminWrap.classList.toggle("hidden", !isAdmin);
+      document.getElementById("tlLookupTitle").textContent = isAdmin
+        ? "CUSTOMER SEARCH (ALL CHANNELS & TEAMS)"
+        : "CUSTOMER SEARCH (TEAM DATABASE)";
+
+      if (isAdmin) {
+        const chSel = document.getElementById("tlLookupChannelFilter");
+        const prevCh = chSel.value || "ALL";
+        chSel.innerHTML = `<option value="ALL">All Channels</option>` +
+          orgData.channels.map(c => `<option value="${c.name}">${c.name}</option>`).join("");
+        chSel.value = [...chSel.options].some(o => o.value === prevCh) ? prevCh : "ALL";
+        onTlLookupChannelChange(false);
+
+        document.getElementById("tlLookupTableHead").innerHTML = `
+          <tr>
+            <th>Client Name</th>
+            <th>Agreement No.</th>
+            <th>Mobile</th>
+            <th>Ref. Relation</th>
+            <th>Ref. Name</th>
+            <th>Ref. Phone</th>
+            <th>Channel</th>
+            <th>Team</th>
+            <th>SA ID Code</th>
+            <th>SA Name</th>
+          </tr>`;
+      } else {
+        document.getElementById("tlLookupTableHead").innerHTML = `
+          <tr>
+            <th>Client Name</th>
+            <th>Agreement No.</th>
+            <th>Mobile</th>
+            <th>Ref. Relation</th>
+            <th>Ref. Name</th>
+            <th>Ref. Phone</th>
+            <th>SA ID Code</th>
+            <th>SA Name</th>
+          </tr>`;
+      }
+    }
+
+    function onTlLookupChannelChange(shouldRender = true) {
+      const chName = document.getElementById("tlLookupChannelFilter").value;
+      const tSel = document.getElementById("tlLookupTeamFilter");
+      const prevTeam = tSel.value || "ALL";
+      let teams = [];
+      if (chName === "ALL") {
+        orgData.channels.forEach(c => c.teams.forEach(t => { if (!teams.includes(t)) teams.push(t); }));
+      } else {
+        const ch = orgData.channels.find(c => c.name === chName);
+        teams = ch ? ch.teams : [];
+      }
+      tSel.innerHTML = `<option value="ALL">All Teams</option>` + teams.map(t => `<option value="${t}">${t}</option>`).join("");
+      tSel.value = [...tSel.options].some(o => o.value === prevTeam) ? prevTeam : "ALL";
+      if (shouldRender) renderTlLookupView();
+    }
+
+    function renderTlLookupView() {
+      const isAdmin = currentUser && currentUser.role === "Admin";
+      const q = (document.getElementById("tlLookupInput").value || "").trim().toLowerCase();
+
+      let rows = [];
+      if (isAdmin) {
+        const chFilter = document.getElementById("tlLookupChannelFilter")?.value || "ALL";
+        const tmFilter = document.getElementById("tlLookupTeamFilter")?.value || "ALL";
+        rows = customerVault.slice();
+        if (chFilter !== "ALL") rows = rows.filter(r => r.channel === chFilter);
+        if (tmFilter !== "ALL") rows = rows.filter(r => r.team === tmFilter);
+      } else {
+        rows = customerVault.filter(r => r.channel === currentUser.channel && r.team === currentUser.team);
+      }
+
+      if (q) {
+        rows = rows.filter(r =>
+          (r.custName||"").toLowerCase().includes(q) ||
+          (r.contractNo||"").toLowerCase().includes(q) ||
+          (r.custPhone||"").toLowerCase().includes(q) ||
+          (r.saleName||"").toLowerCase().includes(q) ||
+          (r.idCode||"").toLowerCase().includes(q) ||
+          (r.team||"").toLowerCase().includes(q) ||
+          (r.channel||"").toLowerCase().includes(q)
+        );
+      }
+      document.getElementById("tlLookupCountLabel").textContent = `Showing ${rows.length} customer record(s)`;
+
+      const colspan = isAdmin ? 10 : 8;
+      document.getElementById("tlLookupTableBody").innerHTML = rows.length === 0
+        ? `<tr><td colspan="${colspan}" style="text-align:center;color:var(--text-muted);padding:16px;">No matching customers found.</td></tr>`
+        : rows.map(r => isAdmin ? `
+          <tr>
+            <td style="font-weight:600;">${r.custName}</td>
+            <td>${r.contractNo}</td>
+            <td>${r.custPhone}</td>
+            <td>${r.relType || "—"}</td>
+            <td>${r.relName || "—"}</td>
+            <td>${r.relPhone || "—"}</td>
+            <td>${r.channel || "—"}</td>
+            <td>${r.team || "—"}</td>
+            <td>${r.idCode}</td>
+            <td>${r.saleName}</td>
+          </tr>
+        ` : `
+          <tr>
+            <td style="font-weight:600;">${r.custName}</td>
+            <td>${r.contractNo}</td>
+            <td>${r.custPhone}</td>
+            <td>${r.relType || "—"}</td>
+            <td>${r.relName || "—"}</td>
+            <td>${r.relPhone || "—"}</td>
+            <td>${r.idCode}</td>
+            <td>${r.saleName}</td>
+          </tr>
+        `).join("");
+    }
+
+    // ==================== SUPERVISOR & ADMIN: PERFORMANCE BY CHANNELS ====================
+    function getActiveChannelName() {
+      if (currentUser && currentUser.role === "Admin") {
+        if (!adminSelectedChannel || !orgData.channels.some(c => c.name === adminSelectedChannel)) {
+          adminSelectedChannel = orgData.channels[0]?.name || "";
+        }
+        return adminSelectedChannel;
+      }
+      return currentUser ? currentUser.channel : "";
+    }
+
+    function getSupChannelTeams() {
+      const chName = getActiveChannelName();
+      const ch = orgData.channels.find(c => c.name === chName);
+      return ch ? ch.teams : [];
+    }
+
+    function onAdminChannelChange() {
+      const sel = document.getElementById("adminChannelSelect");
+      adminSelectedChannel = sel ? sel.value : (orgData.channels[0]?.name || "");
+      supSelectedTeam = "ALL";
+      renderSupDailyByTeam();
+      renderSup2MonthsTable();
+    }
+
+    function onSupTeamChange() {
+      const sel = document.getElementById("supTeamSelect");
+      supSelectedTeam = sel ? sel.value : "ALL";
+      renderSupDailyByTeam();
+    }
+
+    function renderSupPerfView() {
+      const isAdmin = currentUser && currentUser.role === "Admin";
+      document.getElementById("supPerfTitle").textContent = isAdmin
+        ? `PERFORMANCE BY CHANNELS - ${getMonthLabel(CURRENT_MONTH)}`
+        : `CHANNEL PERFORMANCE - ${getMonthLabel(CURRENT_MONTH)}`;
+
+      const sublineEl = document.getElementById("supPerfSubline");
+      const adminBar = document.getElementById("adminChannelSelectorWrap");
+
+      if (isAdmin) {
+        sublineEl.classList.add("hidden");
+        adminBar.classList.remove("hidden");
+        const chSel = document.getElementById("adminChannelSelect");
+        if (!adminSelectedChannel || !orgData.channels.some(c => c.name === adminSelectedChannel)) {
+          adminSelectedChannel = orgData.channels[0]?.name || "";
+        }
+        chSel.innerHTML = orgData.channels.map(c => `<option value="${c.name}" ${c.name === adminSelectedChannel ? "selected" : ""}>${c.name}</option>`).join("");
+      } else {
+        sublineEl.classList.remove("hidden");
+        adminBar.classList.add("hidden");
+        sublineEl.textContent = `${currentUser.name.toUpperCase()} (SUP) • ${currentUser.idCode} • ${currentUser.channel}`;
+      }
+
+      const teams = getSupChannelTeams();
+      if (supSelectedTeam !== "ALL" && !teams.includes(supSelectedTeam)) {
+        supSelectedTeam = "ALL";
+      }
+
+      renderSupDailyByTeam();
+      renderSup2MonthsTable();
+    }
+
+    function renderSupDailyByTeam() {
+      const chName = getActiveChannelName();
+      const teams = getSupChannelTeams();
+      const [curYear, curMonthNum] = CURRENT_MONTH.split("-");
+      const totalDaysInMonth = getDaysInMonth(CURRENT_MONTH);
+      const todayDayNum = TODAY_DATE.startsWith(`${CURRENT_MONTH}-`) ? parseInt(TODAY_DATE.slice(8, 10), 10) : -1;
+
+      const targetSAs = users.filter(u =>
+        u.role === "SA" &&
+        u.channel === chName &&
+        (supSelectedTeam === "ALL" || u.team === supSelectedTeam)
+      );
+      const saIdSet = new Set(targetSAs.map(s => s.id));
+
+      const rowSpecs = [
+        { key: "loans", label: "#Loan", isVol: false },
+        { key: "SF.TW", label: "Vol. TW", isVol: true },
+        { key: "SF.CD", label: "Vol. CD", isVol: true },
+        { key: "Solar", label: "Solar", isVol: true },
+        { key: "Xsell", label: "Xsell", isVol: true },
+        { key: "PL", label: "PL", isVol: true },
+        { key: "PL.bundle", label: "PL bundle", isVol: true }
+      ];
+      const days = {};
+      for (let d = 1; d <= totalDaysInMonth; d++) {
+        days[d] = { loans: 0, "SF.TW": 0, "SF.CD": 0, "Solar": 0, "Xsell": 0, "PL": 0, "PL.bundle": 0, total: 0 };
+      }
+
+      dailyRolledUpByDay.forEach(r => {
+        if (!saIdSet.has(r.saleId) || !r.date.startsWith(`${CURRENT_MONTH}-`)) return;
+        const d = parseInt(r.date.slice(8, 10), 10);
+        if (!days[d]) return;
+        days[d].loans += r.loans || 0;
+        ["SF.TW","SF.CD","Solar","Xsell","PL","PL.bundle"].forEach(k => {
+          const v = Number(r.products?.[k] || 0);
+          days[d][k] += v;
+          days[d].total += v;
+        });
+      });
+      dailySalesDetails.forEach(r => {
+        if (!saIdSet.has(r.saleId) || !r.date.startsWith(`${CURRENT_MONTH}-`)) return;
+        const d = parseInt(r.date.slice(8, 10), 10);
+        if (!days[d]) return;
+        const k = normalizeProdKey(r.product), v = Number(r.amount) || 0;
+        days[d].loans += 1;
+        if (days[d][k] !== undefined) days[d][k] += v;
+        days[d].total += v;
+      });
+
+      const displayDays = Array.from({ length: totalDaysInMonth }, (_, i) => i + 1);
+      const mtd = { loans: 0, "SF.TW": 0, "SF.CD": 0, "Solar": 0, "Xsell": 0, "PL": 0, "PL.bundle": 0, total: 0 };
+      displayDays.forEach(d => {
+        mtd.loans += days[d].loans;
+        ["SF.TW","SF.CD","Solar","Xsell","PL","PL.bundle"].forEach(k => mtd[k] += days[d][k]);
+        mtd.total += days[d].total;
+      });
+
+      const fmtVal = (val, isVol, emptyAs = "") => isVol ? formatVol(val, emptyAs) : formatLoans(val, emptyAs);
+      const getDayColClass = d => {
+        if (d === todayDayNum) return "today-col";
+        const dow = new Date(Number(curYear), Number(curMonthNum) - 1, d).getDay();
+        return (dow === 0 || dow === 6) ? "weekend-col" : "";
+      };
+
+      const teamOptionsHtml = [
+        `<option value="ALL" ${supSelectedTeam === "ALL" ? "selected" : ""}>All Teams</option>`,
+        ...teams.map(t => `<option value="${t}" ${supSelectedTeam === t ? "selected" : ""}>${t}</option>`)
+      ].join("");
+
+      document.getElementById("supPerfDailyMatrix").innerHTML = `
+        <thead>
+          <tr>
+            <th class="item-col">
+              <select id="supTeamSelect" class="sup-team-select" onchange="onSupTeamChange()" title="Select a team to filter daily performance">
+                ${teamOptionsHtml}
+              </select>
+            </th>
+            ${displayDays.map(d => `<th class="num ${getDayColClass(d)}">${d}</th>`).join("")}
+            <th class="num mtd-col">MTD</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rowSpecs.map(s => `
+            <tr>
+              <td class="item-col">${s.label}</td>
+              ${displayDays.map(d => `<td class="num ${getDayColClass(d)}">${fmtVal(days[d][s.key], s.isVol)}</td>`).join("")}
+              <td class="num mtd-col">${fmtVal(mtd[s.key], s.isVol, "-")}</td>
+            </tr>
+          `).join("")}
+          <tr class="sa-grand">
+            <td class="item-col">Grand Total</td>
+            ${displayDays.map(d => `<td class="num ${getDayColClass(d)}">${formatVol(days[d].total, "-")}</td>`).join("")}
+            <td class="num mtd-col">${formatVol(mtd.total, "-")}</td>
+          </tr>
+        </tbody>
+      `;
+    }
+
+    function renderSup2MonthsTable() {
+      const chName = getActiveChannelName();
+      const teams = getSupChannelTeams();
+      const [curM, prevM] = getRecentMonthWindow(CURRENT_MONTH, 2);
+
+      const fmtPct = (curr, prev) => {
+        if (!prev || prev <= 0) return curr > 0 ? "+100.0%" : "-";
+        const pct = ((curr - prev) / prev) * 100;
+        return `${pct > 0 ? "+" : ""}${pct.toFixed(1)}%`;
+      };
+
+      const grand = {
+        activeSaCur: 0,
+        activeSaPrev: 0,
+        "SF.TW": 0, "SF.CD": 0, "Solar": 0, "Xsell": 0, "PL": 0, "PL.bundle": 0,
+        totalCur: 0,
+        totalPrev: 0
+      };
+
+      const rowsHtml = teams.map(teamName => {
+        const allTeamSAs = users.filter(u => u.role === "SA" && u.channel === chName && u.team === teamName);
+        const activeSaCur = allTeamSAs.filter(u => u.status === "Active").length;
+        const activeSaPrev = (typeof historicalActiveSaByTeam === "object" && historicalActiveSaByTeam[teamName]?.[prevM.key] != null)
+          ? historicalActiveSaByTeam[teamName][prevM.key]
+          : activeSaCur;
+
+        const saIdSet = new Set(allTeamSAs.map(u => u.id));
+        const cur = { "SF.TW": 0, "SF.CD": 0, "Solar": 0, "Xsell": 0, "PL": 0, "PL.bundle": 0, total: 0 };
+        let prevTotal = 0;
+
+        dailySalesDetails.forEach(r => {
+          if (!saIdSet.has(r.saleId) || !r.date.startsWith(`${curM.key}-`)) return;
+          const k = normalizeProdKey(r.product), v = Number(r.amount) || 0;
+          if (cur[k] !== undefined) cur[k] += v;
+          cur.total += v;
+        });
+        dailyRolledUpByDay.forEach(r => {
+          if (!saIdSet.has(r.saleId) || !r.date.startsWith(`${curM.key}-`)) return;
+          ["SF.TW","SF.CD","Solar","Xsell","PL","PL.bundle"].forEach(k => {
+            const v = Number(r.products?.[k] || 0);
+            cur[k] += v;
+            cur.total += v;
+          });
+        });
+
+        compressedM1Daily.forEach(r => {
+          if (!saIdSet.has(r.saleId) || !(r.date || "").startsWith(`${prevM.key}-`)) return;
+          prevTotal += Number(r.amount || 0);
+        });
+        compressedM2Monthly.forEach(r => {
+          if (!saIdSet.has(r.saleId) || r.month !== prevM.key) return;
+          prevTotal += Number(r.amount || 0);
+        });
+
+        const volPerSaCur = activeSaCur > 0 ? cur.total / activeSaCur : 0;
+        const volPerSaPrev = activeSaPrev > 0 ? prevTotal / activeSaPrev : 0;
+
+        grand.activeSaCur += activeSaCur;
+        grand.activeSaPrev += activeSaPrev;
+        ["SF.TW","SF.CD","Solar","Xsell","PL","PL.bundle"].forEach(k => grand[k] += cur[k]);
+        grand.totalCur += cur.total;
+        grand.totalPrev += prevTotal;
+
+        return `
+          <tr>
+            <td class="team-cell">${teamName}</td>
+            <td>${formatLoans(activeSaCur, "0")}</td>
+            <td>${formatVol(cur["SF.TW"])}</td>
+            <td>${formatVol(cur["SF.CD"])}</td>
+            <td>${formatVol(cur["Solar"])}</td>
+            <td>${formatVol(cur["Xsell"])}</td>
+            <td>${formatVol(cur["PL"])}</td>
+            <td>${formatVol(cur["PL.bundle"])}</td>
+            <td>${formatVol(cur.total, "-")}</td>
+            <td class="col-prev">${formatVol(prevTotal, "-")}</td>
+            <td class="col-pct">${fmtPct(cur.total, prevTotal)}</td>
+            <td>${formatVol(volPerSaCur, "-")}</td>
+            <td class="col-prev">${formatVol(volPerSaPrev, "-")}</td>
+            <td class="col-pct">${fmtPct(volPerSaCur, volPerSaPrev)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const gVolPerSaCur = grand.activeSaCur > 0 ? grand.totalCur / grand.activeSaCur : 0;
+      const gVolPerSaPrev = grand.activeSaPrev > 0 ? grand.totalPrev / grand.activeSaPrev : 0;
+
+      document.getElementById("supPerf2MonthsTable").innerHTML = `
+        <thead>
+          <tr>
+            <th class="col-left">Team Name</th>
+            <th>#Active SA</th>
+            <th>Vol. TW</th>
+            <th>Vol. CD</th>
+            <th>Solar</th>
+            <th>Xsell</th>
+            <th>PL</th>
+            <th>PL bundle</th>
+            <th>Total Vol (${curM.label})</th>
+            <th>Total Vol (${prevM.label})</th>
+            <th>% (+/-)</th>
+            <th>Vol/SA (${curM.label})</th>
+            <th>Vol/SA (${prevM.label})</th>
+            <th>% (+/-)</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rowsHtml || `<tr><td colspan="14" style="text-align:center;color:var(--text-muted);padding:14px;">No teams configured in this channel.</td></tr>`}
+          <tr class="sa-grand">
+            <td class="col-left">Grand Total</td>
+            <td>${formatLoans(grand.activeSaCur, "0")}</td>
+            <td>${formatVol(grand["SF.TW"], "-")}</td>
+            <td>${formatVol(grand["SF.CD"], "-")}</td>
+            <td>${formatVol(grand["Solar"], "-")}</td>
+            <td>${formatVol(grand["Xsell"], "-")}</td>
+            <td>${formatVol(grand["PL"], "-")}</td>
+            <td>${formatVol(grand["PL.bundle"], "-")}</td>
+            <td>${formatVol(grand.totalCur, "-")}</td>
+            <td class="col-prev">${formatVol(grand.totalPrev, "-")}</td>
+            <td class="col-pct">${fmtPct(grand.totalCur, grand.totalPrev)}</td>
+            <td>${formatVol(gVolPerSaCur, "-")}</td>
+            <td class="col-prev">${formatVol(gVolPerSaPrev, "-")}</td>
+            <td class="col-pct">${fmtPct(gVolPerSaCur, gVolPerSaPrev)}</td>
+          </tr>
+        </tbody>
+      `;
+    }
+
+    // ==================== BACKUP DATA & RESTORE (ADMIN ONLY) ====================
+    function renderBackupView() {
+      const stats = [
+        { label: "Channels", val: orgData.channels.length },
+        { label: "Users", val: users.length },
+        { label: "Daily Sales (M)", val: dailySalesDetails.length },
+        { label: "Rolled-up Daily", val: dailyRolledUpByDay.length },
+        { label: "Compressed (M-1)", val: compressedM1Daily.length },
+        { label: "Compressed (M-2)", val: compressedM2Monthly.length },
+        { label: "Customer Vault", val: customerVault.length },
+        { label: "Xsell Records", val: crossSellRecords.length }
+      ];
+      document.getElementById("backupStatsGrid").innerHTML = stats.map(s => `
+        <div class="backup-stat-card">
+          <div class="backup-stat-label">${s.label}</div>
+          <div class="backup-stat-val">${formatLoans(s.val, "0")}</div>
+        </div>
+      `).join("");
+    }
+
+    function downloadFullBackupJson() {
+      if (!currentUser || currentUser.role !== "Admin") return;
+      const now = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      const stamp = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}`;
+      const payload = {
+        meta: {
+          app: "KPI_SALES_MANAGEMENT",
+          version: "v16",
+          exportedAt: now.toISOString(),
+          exportedBy: `${currentUser.name} (${currentUser.idCode})`,
+          currentMonth: CURRENT_MONTH
+        },
+        data: {
+          orgData,
+          dynamicCatalogs,
+          users,
+          dailySalesDetails,
+          dailyRolledUpByDay,
+          compressedM1Daily,
+          compressedM2Monthly,
+          customerVault,
+          crossSellRecords
+        }
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Backup_KPI_Data_${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      document.getElementById("backupExportFeedback").innerHTML =
+        `<div class="alert-inline alert-success" style="margin-bottom:0;">✅ Backup exported: <strong>Backup_KPI_Data_${stamp}.json</strong></div>`;
+    }
+
+    function onRestoreFileSelected(event) {
+      const file = event.target.files?.[0];
+      const previewBox = document.getElementById("restorePreviewBox");
+      const btnConfirm = document.getElementById("btnConfirmRestore");
+      const btnCancel = document.getElementById("btnCancelRestore");
+      const fb = document.getElementById("restoreFeedback");
+      fb.innerHTML = "";
+      pendingRestorePayload = null;
+
+      if (!file) {
+        previewBox.classList.add("hidden");
+        btnConfirm.classList.add("hidden");
+        btnCancel.classList.add("hidden");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const d = parsed && parsed.data ? parsed.data : parsed;
+          if (!d || !Array.isArray(d.users) || !d.orgData || !Array.isArray(d.orgData.channels)) {
+            throw new Error("Invalid backup file structure (missing users or orgData).");
+          }
+          pendingRestorePayload = d;
+          const metaTime = parsed.meta?.exportedAt ? new Date(parsed.meta.exportedAt).toLocaleString("en-US") : "Unknown";
+          const metaBy = parsed.meta?.exportedBy || "Unknown";
+
+          previewBox.classList.remove("hidden");
+          previewBox.innerHTML = `
+            <div class="alert-inline alert-info" style="margin-bottom:8px;">
+              <strong>Valid backup file!</strong> Exported: <b>${metaTime}</b> (by ${metaBy})<br/>
+              Contents: <b>${formatLoans(d.orgData.channels.length, "0")}</b> Channels • <b>${formatLoans(d.users.length, "0")}</b> Users •
+              <b>${formatLoans((d.dailySalesDetails||[]).length, "0")}</b> Daily Sales • <b>${formatLoans((d.customerVault||[]).length, "0")}</b> Customer Vault •
+              <b>${formatLoans((d.crossSellRecords||[]).length, "0")}</b> Xsell.
+            </div>`;
+          btnConfirm.classList.remove("hidden");
+          btnCancel.classList.remove("hidden");
+        } catch (err) {
+          previewBox.classList.add("hidden");
+          btnConfirm.classList.add("hidden");
+          btnCancel.classList.add("hidden");
+          fb.innerHTML = `<div class="alert-inline alert-danger" style="margin-bottom:0;">❌ Error reading file: ${err.message}</div>`;
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    }
+
+    function confirmRestoreBackup() {
+      if (!pendingRestorePayload) return;
+      if (!confirm("Are you sure you want to restore all data from this backup file? Current session data will be overwritten.")) return;
+      const d = pendingRestorePayload;
+      orgData = d.orgData;
+      if (Array.isArray(d.dynamicCatalogs)) dynamicCatalogs = d.dynamicCatalogs;
+      users = d.users;
+      if (Array.isArray(d.dailySalesDetails)) dailySalesDetails = d.dailySalesDetails;
+      if (Array.isArray(d.dailyRolledUpByDay)) dailyRolledUpByDay = d.dailyRolledUpByDay;
+      if (Array.isArray(d.compressedM1Daily)) compressedM1Daily = d.compressedM1Daily;
+      if (Array.isArray(d.compressedM2Monthly)) compressedM2Monthly = d.compressedM2Monthly;
+      if (Array.isArray(d.customerVault)) customerVault = d.customerVault;
+      if (Array.isArray(d.crossSellRecords)) crossSellRecords = d.crossSellRecords;
+
+      const restoredAdmin = users.find(u => u.id === currentUser.id) || users.find(u => u.role === "Admin");
+      if (restoredAdmin) currentUser = restoredAdmin;
+
+      adminSelectedChannel = orgData.channels[0]?.name || "";
+      activeCatalogId = dynamicCatalogs[0]?.id || "";
+      resetRestoreState();
+      renderBackupView();
+      updateNotifications();
+      renderDashboardNav();
+      document.getElementById("restoreFeedback").innerHTML =
+        `<div class="alert-inline alert-success" style="margin-bottom:0;">✅ All data has been restored successfully!</div>`;
+    }
+
+    function resetRestoreState() {
+      pendingRestorePayload = null;
+      document.getElementById("restoreFileInput").value = "";
+      document.getElementById("restorePreviewBox").classList.add("hidden");
+      document.getElementById("btnConfirmRestore").classList.add("hidden");
+      document.getElementById("btnCancelRestore").classList.add("hidden");
+    }
+
+    // ==================== USER MANAGEMENT & APPROVAL ====================
+    function getFilteredUsersForTable() {
+      const filter = document.getElementById("userStatusFilter").value;
+      const q = (document.getElementById("userSearchInput").value || "").trim().toLowerCase();
+      let list = getManageableUsers(currentUser);
+      if (filter === "PENDING") { const ids = getPendingApprovalsFor(currentUser).map(x => x.id); list = list.filter(u => ids.includes(u.id)); }
+      else if (filter === "NEED_INFO") list = list.filter(u => u.status.startsWith("Pend ") && u.approvalType === "UPDATE_INFO");
+      else if (filter === "ACTIVE") list = list.filter(u => u.status === "Active");
+      else if (filter === "REJECTED") list = list.filter(u => u.status === "Rejected");
+      else if (filter === "DEACTIVE") list = list.filter(u => u.status === "Deactive");
+      if (q) list = list.filter(u => (u.name||"").toLowerCase().includes(q) || (u.idCode||"").toLowerCase().includes(q) || (u.phone||"").toLowerCase().includes(q) || (u.email||"").toLowerCase().includes(q) || (u.channel||"").toLowerCase().includes(q) || (u.team||"").toLowerCase().includes(q));
+      return list;
+    }
+    function renderUsersTable() {
+      const list = getFilteredUsersForTable();
+      const scopeSub = document.getElementById("userScopeSubtitle");
+      scopeSub.textContent = currentUser.role === "Admin"
+        ? "Admin Scope (Lv1): All Supervisors, Team Leaders, and Sale Agents."
+        : (currentUser.role === "Sup"
+          ? `Supervisor Scope (Lv2 - ${currentUser.channel}): Manage Team Leaders.`
+          : `Team Leader Scope (Lv3 - ${currentUser.team}): Manage, approve, and activate/deactivate Sale Agents.`);
+      document.getElementById("usersTableBody").innerHTML = list.length === 0
+        ? `<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:22px;">No users match the selected filters.</td></tr>`
+        : list.map(u => {
+          const canApprove = (currentUser.role === "TL" && u.status === "Pend TL approval") || (currentUser.role === "Sup" && u.status === "Pend Sup approval") || (currentUser.role === "Admin" && u.status === "Pend Admin approval");
+          const canToggle = currentUser.role === "Admin" || (currentUser.role === "Sup" && u.role === "TL" && u.channel === currentUser.channel) || (currentUser.role === "TL" && u.role === "SA" && u.channel === currentUser.channel && u.team === currentUser.team);
+          let actions = "";
+          if (u.status.startsWith("Pend ") && canApprove) actions += `<button class="btn btn-success btn-xs" onclick="openApproveModal('${u.id}','${u.approvalType||"NEW_CODE"}')">Approve</button><button class="btn btn-danger btn-xs" onclick="openRejectModal('${u.id}')">Reject</button>`;
+          else if (u.status === "Active" && canToggle) actions += `<button class="btn btn-outline btn-xs" onclick="toggleDeactive('${u.id}')">Deactivate</button>`;
+          else if (u.status === "Deactive" && canToggle) actions += `<button class="btn btn-primary btn-xs" onclick="toggleDeactive('${u.id}')">Activate</button>`;
+          return `<tr><td style="font-weight:700;">${u.name}</td><td style="font-weight:700;color:#1e40af;">${u.idCode}</td><td>${u.phone}</td><td>${u.email}</td><td>${u.channel}</td><td>${u.team||"—"}</td><td>${getStatusBadge(u.status)}</td><td><div class="action-stack">${actions||"—"}</div></td></tr>`;
+        }).join("");
+    }
+    function exportUsersExcel() {
+      if (!currentUser || currentUser.role !== "Admin") return;
+      const list = getFilteredUsersForTable();
+      const headers = ["Full Name","ID Code","Phone Number","Email","Channel Name","Team Name","Status","Role"];
+      const csvRows = [headers.join(",")];
+      list.forEach(u => csvRows.push([u.name,u.idCode,`'${u.phone}`,u.email,u.channel,u.team||"",u.status,u.role].map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")));
+      const blob = new Blob(["\uFEFF"+csvRows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = url; a.download = `Users_List_${TODAY_DATE}.csv`; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+    }
+    function openApproveModal(userId, mode) {
+      const u = users.find(x => x.id === userId); if (!u) return;
+      approveTargetId = userId; approveTargetMode = mode || "NEW_CODE";
+      document.getElementById("approveModalTitle").textContent = mode === "UPDATE_INFO" ? "Approve Info Update" : "Approve New Account";
+      document.getElementById("approveModalDesc").innerHTML = `Please verify details for <strong>${u.name} (${u.role})</strong>.`;
+      document.getElementById("appEditName").value = u.name; document.getElementById("appEditIdCode").value = u.idCode; document.getElementById("appEditEmail").value = u.email;
+      populateChannelsSelect("appEditChannel"); document.getElementById("appEditChannel").value = u.channel; populateAppEditTeams();
+      document.getElementById("appEditTeamGroup").classList.toggle("hidden", u.role === "Sup");
+      if (u.role !== "Sup") document.getElementById("appEditTeam").value = u.team;
+      document.getElementById("appEditNote").value = u.approvalNote || "";
+      openModal("approveInfoModal");
+    }
+    function confirmApproveWithInfo() {
+      const u = users.find(x => x.id === approveTargetId); if (!u) return;
+      u.name = document.getElementById("appEditName").value.trim() || u.name;
+      u.idCode = document.getElementById("appEditIdCode").value.trim() || u.idCode;
+      u.email = document.getElementById("appEditEmail").value.trim() || u.email;
+      u.channel = document.getElementById("appEditChannel").value;
+      u.team = u.role === "Sup" ? "" : document.getElementById("appEditTeam").value;
+      u.approvalNote = document.getElementById("appEditNote").value.trim();
+      if (u.status === "Pend TL approval" || u.status === "Pend Sup approval") { u.stage1Status = "Approved"; u.stage2Status = "Pending"; u.status = "Pend Admin approval"; }
+      else if (u.status === "Pend Admin approval") { u.stage2Status = "Approved"; u.status = "Active"; u.approvalType = "NONE"; }
+      closeModal("approveInfoModal"); updateNotifications(); if (currentUser) { renderDashboardNav(); renderUsersTable(); }
+    }
+    function openRejectModal(userId) { rejectTargetId = userId; document.getElementById("rejectReasonInput").value = ""; openModal("rejectModal"); }
+    function confirmReject() {
+      const u = users.find(x => x.id === rejectTargetId); if (!u) return;
+      u.status = "Rejected"; u.rejectReason = document.getElementById("rejectReasonInput").value.trim() || "Provided information is invalid.";
+      closeModal("rejectModal"); updateNotifications(); if (currentUser) { renderDashboardNav(); renderUsersTable(); }
+    }
+    function toggleDeactive(userId) {
+      const u = users.find(x => x.id === userId); if (!u) return;
+      const next = u.status === "Active" ? "Deactive" : "Active";
+      if (!confirm(`Change status of ${u.name} (${u.idCode}) to ${next}?`)) return;
+      u.status = next; renderUsersTable();
+    }
+    function onAdmRoleChange() { document.getElementById("admTeamGroup").classList.toggle("hidden", document.getElementById("admRole").value === "Sup"); }
+    function confirmAdminCreate() {
+      const role = document.getElementById("admRole").value, idCode = document.getElementById("admIdCode").value.trim(), name = document.getElementById("admName").value.trim();
+      const phone = document.getElementById("admPhone").value.trim(), email = document.getElementById("admEmail").value.trim(), channel = document.getElementById("admChannel").value;
+      const team = role === "Sup" ? "" : document.getElementById("admTeam").value;
+      if (!idCode || !name || !phone || !email) return;
+      users.unshift({ id: "u_" + Date.now(), role, level: getLevelFromRole(role), name, idCode, phone, email, channel, team, pass: "123456", status: "Active", approvalType: "NONE", stage1Status: "Approved", stage2Status: "Approved", rejectReason: "", approvalNote: "Created by Admin", mustChangePass: true, kpi: role === "SA" ? { leads: 0, calls: 0, deals: 0, target: 300, revenue: 0 } : null });
+      closeModal("adminCreateModal"); renderUsersTable();
+    }
+
+    // ==================== CATEGORY LIST (ADMIN) ====================
+    function escapeJsStr(str) { return String(str).replace(/\\/g,"\\\\").replace(/'/g,"\\'"); }
+    function getCatalogCountLabel(cat) {
+      if (cat.type === "system_channel") return `${orgData.channels.length} item(s)`;
+      if (cat.type === "system_team") return `${orgData.channels.reduce((a,b)=>a+b.teams.length,0)} item(s)`;
+      return cat.type === "flat" ? `${cat.items.length} item(s)` : `${cat.groups.length} group(s)`;
+    }
+    function renderCatalogManager() {
+      document.getElementById("catalogSidebar").innerHTML = dynamicCatalogs.map(cat => `
+        <div class="cat-list-item ${cat.id===activeCatalogId?'active':''}" onclick="selectCatalog('${cat.id}')">
+          <div style="min-width:0;flex:1;"><div style="font-weight:700;font-size:13px;">${cat.name}</div><div style="font-size:11px;color:var(--text-muted);">${getCatalogCountLabel(cat)}</div></div>
+          <div class="cat-actions"><button class="btn btn-outline btn-xs" onclick="event.stopPropagation();renameCatalog('${cat.id}')">✎</button><button class="btn btn-danger btn-xs" onclick="event.stopPropagation();deleteCatalog('${cat.id}')">×</button></div>
+        </div>`).join("");
+      const cat = dynamicCatalogs.find(c => c.id === activeCatalogId) || dynamicCatalogs[0];
+      if (!cat) return;
+      document.getElementById("catalogDetailHeader").innerHTML = `<div><div style="font-weight:700;font-size:14px;">${cat.name}</div><div style="font-size:12px;color:var(--text-muted);">${cat.description||""}</div></div>`;
+      const body = document.getElementById("catalogDetailBody");
+      if (cat.type === "system_channel") {
+        body.innerHTML = `<div style="display:flex;gap:8px;margin-bottom:14px;"><input type="text" id="newChannelName" placeholder="New channel name..." /><button class="btn btn-primary btn-sm" onclick="addChannel()">+ Add</button></div>` +
+          orgData.channels.map((c,i) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;"><strong>${c.name}</strong><div style="display:flex;gap:6px;"><button class="btn btn-outline btn-xs" onclick="renameChannel(${i})">✎</button><button class="btn btn-danger btn-xs" onclick="removeChannel(${i})">×</button></div></div>`).join("");
+      } else if (cat.type === "system_team") {
+        body.innerHTML = `<div class="form-row" style="margin-bottom:14px;"><select id="orgChannelSelect">${orgData.channels.map(c=>`<option value="${c.name}">${c.name}</option>`).join("")}</select><div style="display:flex;gap:8px;"><input type="text" id="newTeamName" placeholder="New team name..." /><button class="btn btn-success btn-sm" onclick="addTeam()">+ Add</button></div></div>` +
+          orgData.channels.map(c => `<div class="sub-group-card"><div style="font-weight:700;color:var(--primary);margin-bottom:8px;">${c.name}</div><div style="display:flex;gap:7px;flex-wrap:wrap;">${c.teams.map((t,ti)=>`<span class="sub-chip">${t}<span class="del-x" onclick="removeTeam('${escapeJsStr(c.name)}',${ti})">×</span></span>`).join("")}</div></div>`).join("");
+      } else if (cat.type === "flat") {
+        body.innerHTML = `<div style="display:flex;gap:8px;margin-bottom:14px;"><input type="text" id="newFlatSubItem" placeholder="Add new item..." /><button class="btn btn-primary btn-sm" onclick="addFlatSubItem('${cat.id}')">+ Add</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;">${cat.items.map((item,i)=>`<span class="sub-chip">${item}<span class="del-x" onclick="removeFlatSubItem('${cat.id}',${i})">×</span></span>`).join("")}</div>`;
+      }
+    }
+    function selectCatalog(id) { activeCatalogId = id; renderCatalogManager(); }
+    function confirmAddCatalog() {
+      const name = document.getElementById("newCatName").value.trim(), desc = document.getElementById("newCatDesc").value.trim(), type = document.getElementById("newCatType").value;
+      if (!name) return;
+      const nc = { id: "cat_"+Date.now(), name, description: desc, type, locked: false, items: type==="flat"?[]:undefined, groups: type==="grouped"?[]:undefined };
+      dynamicCatalogs.push(nc); activeCatalogId = nc.id; closeModal("addCatalogModal"); renderCatalogManager();
+    }
+    let pendingDeleteAction = null;
+    function requestDeleteConfirm(msg, fn) { document.getElementById("deleteConfirmMessage").innerHTML = msg; pendingDeleteAction = fn; openModal("deleteConfirmModal"); }
+    function executeConfirmedDelete() { const fn = pendingDeleteAction; pendingDeleteAction = null; closeModal("deleteConfirmModal"); if (typeof fn === "function") fn(); }
+    function renameCatalog(id) { const c = dynamicCatalogs.find(x=>x.id===id), n = prompt("Enter new category name:", c.name); if (n&&n.trim()) { c.name = n.trim(); renderCatalogManager(); } }
+    function deleteCatalog(id) { requestDeleteConfirm("Delete this category?", () => { dynamicCatalogs = dynamicCatalogs.filter(x=>x.id!==id); activeCatalogId = dynamicCatalogs[0]?.id||""; renderCatalogManager(); }); }
+    function addFlatSubItem(id) { const v = document.getElementById("newFlatSubItem").value.trim(), c = dynamicCatalogs.find(x=>x.id===id); if (v&&c) c.items.push(v); renderCatalogManager(); }
+    function removeFlatSubItem(id, idx) { const c = dynamicCatalogs.find(x=>x.id===id); c.items.splice(idx,1); renderCatalogManager(); }
+    function addChannel() { const n = document.getElementById("newChannelName").value.trim(); if (n) { orgData.channels.push({ name: n, teams: ["Default Team 01"] }); renderCatalogManager(); } }
+    function renameChannel(i) { const n = prompt("Enter new channel name:", orgData.channels[i].name); if (n&&n.trim()) { orgData.channels[i].name = n.trim(); renderCatalogManager(); } }
+    function removeChannel(i) { orgData.channels.splice(i,1); renderCatalogManager(); }
+    function addTeam() { const cn = document.getElementById("orgChannelSelect").value, tn = document.getElementById("newTeamName").value.trim(), ch = orgData.channels.find(c=>c.name===cn); if (tn&&ch) ch.teams.push(tn); renderCatalogManager(); }
+    function removeTeam(cn, ti) { const ch = orgData.channels.find(c=>c.name===cn); if (ch) ch.teams.splice(ti,1); renderCatalogManager(); }
+
+    // ==================== MODALS & ANTI-CAPTURE ====================
+    function openModal(id) {
+      if (id === "adminCreateModal") { populateChannelsSelect("admChannel"); populateAdmTeams(); onAdmRoleChange(); }
+      document.getElementById(id).classList.add("open");
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    function isMobileDevice() {
+      const ua = /Android|iPhone|iPad|iPod|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+      const standalone = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches;
+      const smallTouch = window.innerWidth <= 900 && ("ontouchstart" in window || navigator.maxTouchPoints > 0);
+      return ua || standalone || smallTouch;
+    }
+    function shouldProtectScreen() { return !!(currentUser && currentUser.role !== "Admin" && isMobileDevice()); }
+    function renderWatermark() {
+      const wm = document.getElementById("antiCaptureWatermark");
+      if (!wm || !shouldProtectScreen()) { if (wm) wm.innerHTML = ""; return; }
+      const now = new Date();
+      const stamp = `${now.toLocaleDateString("en-GB")} ${now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
+      const label = `${currentUser.idCode} • ${currentUser.name} • ${currentUser.phone}<br/>${stamp}`;
+      wm.innerHTML = `<div class="wm-grid">${Array.from({ length: 24 }, () => `<div class="wm-item">${label}</div>`).join("")}</div>`;
+    }
+    function applyMobileProtection() {
+      const protect = shouldProtectScreen();
+      document.body.classList.toggle("mobile-protected", protect);
+      if (!protect) { document.body.classList.remove("screen-blurred"); document.getElementById("privacyShield").classList.remove("show"); }
+      renderWatermark();
+    }
+    document.addEventListener("contextmenu", e => { if (shouldProtectScreen()) e.preventDefault(); });
+    document.addEventListener("copy", e => { if (shouldProtectScreen()) e.preventDefault(); });
+    document.addEventListener("dragstart", e => { if (shouldProtectScreen()) e.preventDefault(); });
+    document.addEventListener("visibilitychange", () => {
+      const shield = document.getElementById("privacyShield");
+      if (shouldProtectScreen() && document.hidden) { document.body.classList.add("screen-blurred"); shield.classList.add("show"); }
+      else { document.body.classList.remove("screen-blurred"); shield.classList.remove("show"); }
+    });
+    window.addEventListener("resize", applyMobileProtection);
+
+    window.addEventListener("DOMContentLoaded", () => {
+      pruneOldMonthlyData(MONTH_RETENTION_LIMIT);
+      populateChannelsSelect("regChannel");
+      populateRegTeams();
+      onRegRoleChange();
+      updateNotifications();
+    });
+  </script>
+</body>
+</html>
