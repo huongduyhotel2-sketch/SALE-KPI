@@ -278,9 +278,20 @@
 
     /* Tables */
     .table-wrap {
-      display: block; overflow-x: scroll; -webkit-overflow-scrolling: touch;
+      display: block; overflow-x: auto; overflow-y: auto; max-height: 60vh;
+      -webkit-overflow-scrolling: touch;
       touch-action: pan-x pan-y; width: 100%; max-width: 100%;
-      padding-bottom: 6px; scrollbar-width: thin; scrollbar-color: #94a3b8 #e2e8f0;
+      padding-bottom: 6px; border: 1px solid var(--tbl-border); border-radius: 6px;
+      scrollbar-width: thin; scrollbar-color: #94a3b8 #e2e8f0;
+    }
+    .table-wrap table thead th {
+      position: sticky; top: 0; z-index: 4;
+      box-shadow: inset 0 -1px 0 #94a3b8;
+    }
+    .table-wrap table thead th.item-col,
+    .table-wrap table thead th.mtd-col,
+    .table-wrap table thead th.col-left {
+      z-index: 5;
     }
     .table-wrap::-webkit-scrollbar,
     .sa-daily-wrap::-webkit-scrollbar,
@@ -380,7 +391,8 @@
     .sa-daily-fit-table th.item-col, .sa-daily-fit-table td.item-col { min-width: 88px; text-align: left; padding: 4px 6px; }
     .sa-daily-fit-table th.mtd-col, .sa-daily-fit-table td.mtd-col { min-width: 62px; text-align: right; padding: 4px 6px; }
     .sa-daily-wrap {
-      display: block; overflow-x: scroll; -webkit-overflow-scrolling: touch;
+      display: block; overflow-x: auto; overflow-y: auto; max-height: 65vh;
+      -webkit-overflow-scrolling: touch;
       touch-action: pan-x pan-y; width: 100%; max-width: 100%;
       border-radius: 6px; padding-bottom: 6px;
       scrollbar-width: thin; scrollbar-color: #94a3b8 #e2e8f0;
@@ -699,6 +711,7 @@
         padding: 4px 8px; border-radius: 5px; margin-top: 2px;
         border: 1px dashed #93c5fd; text-align: center;
       }
+      .table-wrap { max-height: 55vh; }
       .sa-table th, .sa-table td { padding: 5px 7px; font-size: 11px; }
 
       /* Backup stats 2-col on mobile */
@@ -1668,14 +1681,14 @@
     }
     function getPendingApprovalsFor(actor) {
       if (!actor) return [];
-      if (actor.role === "Admin") return users.filter(u => u.status === "Pend Admin approval");
-      if (actor.role === "Sup") return users.filter(u => u.role === "TL" && u.channel === actor.channel && u.status === "Pend Sup approval");
+      if (actor.role === "Admin") return users.filter(u => u.status && u.status.startsWith("Pend "));
+      if (actor.role === "Sup") return users.filter(u => (u.role === "TL" || u.role === "SA") && u.channel === actor.channel && u.status === "Pend Sup approval");
       if (actor.role === "TL") return users.filter(u => u.role === "SA" && u.channel === actor.channel && u.team === actor.team && u.status === "Pend TL approval");
       return [];
     }
     function getManageableUsers(actor) {
       if (actor.role === "Admin") return users.filter(u => u.role !== "Admin");
-      if (actor.role === "Sup") return users.filter(u => u.role === "TL" && u.channel === actor.channel);
+      if (actor.role === "Sup") return users.filter(u => (u.role === "TL" || u.role === "SA") && u.channel === actor.channel);
       if (actor.role === "TL") return users.filter(u => u.role === "SA" && u.channel === actor.channel && u.team === actor.team);
       return [];
     }
@@ -1684,6 +1697,9 @@
       if (status === "Active") return `<span class="badge badge-active">Active</span>`;
       if (status === "Rejected") return `<span class="badge badge-rejected">Rejected</span>`;
       if (status === "Deactive") return `<span class="badge badge-deactive">Deactive</span>`;
+      if (status === "Pend TL approval") return `<span class="badge badge-pending">Pend TL</span>`;
+      if (status === "Pend Sup approval") return `<span class="badge badge-pending">Pend Sup</span>`;
+      if (status === "Pend Admin approval") return `<span class="badge badge-pending">Pend Admin</span>`;
       return `<span class="badge badge-pending">Pending</span>`;
     }
 
@@ -3035,13 +3051,19 @@
       scopeSub.textContent = currentUser.role === "Admin"
         ? "Admin Scope (Lv1): All Supervisors, Team Leaders, and Sale Agents."
         : (currentUser.role === "Sup"
-          ? `Supervisor Scope (Lv2 - ${currentUser.channel}): Manage Team Leaders.`
+          ? `Supervisor Scope (Lv2 - ${currentUser.channel}): Manage Team Leaders (Stage 1) & Sale Agents (Stage 2).`
           : `Team Leader Scope (Lv3 - ${currentUser.team}): Manage, approve, and activate/deactivate Sale Agents.`);
       document.getElementById("usersTableBody").innerHTML = list.length === 0
         ? `<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:22px;">No users match the selected filters.</td></tr>`
         : list.map(u => {
-          const canApprove = (currentUser.role === "TL" && u.status === "Pend TL approval") || (currentUser.role === "Sup" && u.status === "Pend Sup approval") || (currentUser.role === "Admin" && u.status === "Pend Admin approval");
-          const canToggle = currentUser.role === "Admin" || (currentUser.role === "Sup" && u.role === "TL" && u.channel === currentUser.channel) || (currentUser.role === "TL" && u.role === "SA" && u.channel === currentUser.channel && u.team === currentUser.team);
+          const canApprove =
+            (currentUser.role === "Admin" && u.status && u.status.startsWith("Pend ")) ||
+            (currentUser.role === "Sup" && u.status === "Pend Sup approval" && u.channel === currentUser.channel && (u.role === "TL" || u.role === "SA")) ||
+            (currentUser.role === "TL" && u.status === "Pend TL approval" && u.channel === currentUser.channel && u.team === currentUser.team && u.role === "SA");
+          const canToggle =
+            currentUser.role === "Admin" ||
+            (currentUser.role === "Sup" && (u.role === "TL" || u.role === "SA") && u.channel === currentUser.channel) ||
+            (currentUser.role === "TL" && u.role === "SA" && u.channel === currentUser.channel && u.team === currentUser.team);
           let actions = "";
           if (u.status.startsWith("Pend ") && canApprove) actions += `<button class="btn btn-success btn-xs" onclick="openApproveModal('${u.id}','${u.approvalType||"NEW_CODE"}')">Approve</button><button class="btn btn-danger btn-xs" onclick="openRejectModal('${u.id}')">Reject</button>`;
           else if (u.status === "Active" && canToggle) actions += `<button class="btn btn-outline btn-xs" onclick="toggleDeactive('${u.id}')">Deactivate</button>`;
@@ -3079,8 +3101,31 @@
       u.channel = document.getElementById("appEditChannel").value;
       u.team = u.role === "Sup" ? "" : document.getElementById("appEditTeam").value;
       u.approvalNote = document.getElementById("appEditNote").value.trim();
-      if (u.status === "Pend TL approval" || u.status === "Pend Sup approval") { u.stage1Status = "Approved"; u.stage2Status = "Pending"; u.status = "Pend Admin approval"; }
-      else if (u.status === "Pend Admin approval") { u.stage2Status = "Approved"; u.status = "Active"; u.approvalType = "NONE"; }
+      if (u.role === "SA") {
+        if (u.status === "Pend TL approval") {
+          u.stage1Status = "Approved";
+          u.stage2Status = "Pending";
+          u.status = "Pend Sup approval";
+        } else if (u.status === "Pend Sup approval" || u.status === "Pend Admin approval") {
+          u.stage2Status = "Approved";
+          u.status = "Active";
+          u.approvalType = "NONE";
+        }
+      } else if (u.role === "TL") {
+        if (u.status === "Pend Sup approval") {
+          u.stage1Status = "Approved";
+          u.stage2Status = "Pending";
+          u.status = "Pend Admin approval";
+        } else if (u.status === "Pend Admin approval") {
+          u.stage2Status = "Approved";
+          u.status = "Active";
+          u.approvalType = "NONE";
+        }
+      } else {
+        u.stage2Status = "Approved";
+        u.status = "Active";
+        u.approvalType = "NONE";
+      }
       await saveUserToCloud(u);
       closeModal("approveInfoModal"); updateNotifications(); if (currentUser) { renderDashboardNav(); renderUsersTable(); }
     }
