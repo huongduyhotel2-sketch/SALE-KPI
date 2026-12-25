@@ -50,6 +50,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { max-width: 100%; overflow-x: hidden; }
     html, body, button, input, select, textarea, table, th, td { font-family: var(--font-sans); }
     body {
       background: var(--bg);
@@ -83,9 +84,11 @@
       font-weight: 800; font-size: 14px; color: #38bdf8;
       flex-shrink: 0; letter-spacing: 0.5px;
     }
+    .brand-text { min-width: 0; }
     .brand-title { font-size: 14.5px; font-weight: 800; line-height: 1.3; letter-spacing: 0.2px; }
     .brand-sub { font-size: 11.5px; color: #cbd5e1; font-style: italic; margin-top: 1px; }
     .topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .user-header-info { display: flex; align-items: center; gap: 8px; }
 
     .btn {
       border: none; border-radius: 8px; padding: 8px 14px;
@@ -119,7 +122,7 @@
     .sync-pill {
       font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 99px;
       background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.25);
-      color: #e2e8f0; display: inline-flex; align-items: center; gap: 5px;
+      color: #e2e8f0; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
     }
     .sync-pill.ok { color: #a7f3d0; border-color: rgba(167,243,208,0.4); }
     .sync-pill.err { color: #fecaca; border-color: rgba(254,202,202,0.5); }
@@ -130,8 +133,9 @@
       background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.24);
       color: #fff; padding: 6px 12px; border-radius: 8px;
       font-size: var(--fs-base); font-weight: 600; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 6px;
+      display: inline-flex; align-items: center; gap: 6px; max-width: 190px;
     }
+    .user-chip #headerUserLabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .user-chip:hover { background: rgba(255, 255, 255, 0.22); }
     .user-menu-dropdown {
       position: absolute; right: 0; top: 42px; width: 220px;
@@ -141,7 +145,7 @@
     }
     .user-menu-dropdown.open { display: block; }
     .user-menu-item {
-      width: 100%; text-align: left; padding: 10px 14px;
+      width: 100%; text-align: left; padding: 11px 14px;
       background: none; border: none; border-bottom: 1px solid var(--border);
       font-size: var(--fs-base); font-weight: 600; color: var(--text);
       cursor: pointer; display: flex; align-items: center; gap: 8px;
@@ -164,7 +168,7 @@
     }
     @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.14); } 100% { transform: scale(1); } }
     .notif-dropdown {
-      position: absolute; right: 0; top: 46px; width: 360px; max-width: 92vw;
+      position: absolute; right: 0; top: 46px; width: 360px; max-width: calc(100vw - 24px);
       background: #fff; color: var(--text); border-radius: 12px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2); border: 1px solid var(--border);
       z-index: 200; display: none; overflow: hidden;
@@ -173,7 +177,7 @@
     .notif-head {
       padding: 12px 14px; background: var(--surface-2); border-bottom: 1px solid var(--border);
       font-weight: 700; font-size: var(--fs-base);
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
     .notif-list { max-height: 360px; overflow-y: auto; }
     .notif-item { padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: var(--fs-sm); }
@@ -188,9 +192,9 @@
     }
     .urgent-banner.show { display: flex; }
 
-    .container { max-width: 1400px; margin: 18px auto; padding: 0 16px 40px; }
+    .container { max-width: 1400px; margin: 18px auto; padding: 0 16px 40px; width: 100%; }
 
-    /* Auth Centered Layout (Demo panel removed for Go-Live) */
+    /* Auth Centered Layout */
     .auth-grid { max-width: 520px; margin: 28px auto 0; }
 
     .card {
@@ -259,14 +263,18 @@
     .action-stack { display: flex; flex-wrap: wrap; gap: 5px; min-width: 120px; }
 
     /* Dashboard Navigation */
-    .nav-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; align-items: center; }
+    .nav-pills {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; align-items: center;
+    }
     .nav-pill {
       padding: 8px 14px; border-radius: 8px; font-size: var(--fs-base); font-weight: 700;
       border: 1px solid var(--border); background: #fff; color: var(--text-muted);
       cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s;
+      white-space: nowrap; flex-shrink: 0;
     }
     .nav-pill:hover { border-color: #93c5fd; color: var(--primary); }
-    .nav-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .nav-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 2px 8px rgba(29,78,216,0.22); }
+    .nav-pill-right { margin-left: auto; }
 
     /* Tables */
     .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%; }
@@ -282,12 +290,13 @@
     .sa-card {
       background: #fff; border: 1px solid var(--tbl-border); border-radius: 10px;
       padding: 14px 16px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      max-width: 100%; overflow: hidden;
     }
     .sa-grid-form-table { display: grid; grid-template-columns: 350px 1fr; gap: 14px; align-items: start; }
     @media (max-width: 1024px) { .sa-grid-form-table { grid-template-columns: 1fr; } }
     .sa-title {
       font-size: var(--fs-title); font-weight: 800; text-transform: uppercase;
-      color: var(--text); margin-bottom: 8px; letter-spacing: 0.25px;
+      color: var(--text); margin-bottom: 8px; letter-spacing: 0.25px; line-height: 1.35;
     }
     .sa-subline { font-size: var(--fs-base); font-weight: 600; color: #1e293b; margin-bottom: 12px; }
     .sa-kv-form { display: grid; gap: 8px; }
@@ -329,7 +338,7 @@
     .sa-perf-layout { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
     .sa-perf-section-label {
       font-size: var(--fs-sm); font-weight: 700; color: #334155; margin-bottom: 6px;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
     }
     .sa-table th.mtd-col, .sa-table td.mtd-col {
       position: sticky; right: 0; z-index: 1;
@@ -348,9 +357,9 @@
     .sa-daily-fit-table th, .sa-daily-fit-table td {
       padding: 4px 4px; text-align: right; font-size: var(--fs-table-compact); white-space: nowrap;
     }
-    .sa-daily-fit-table th.item-col, .sa-daily-fit-table td.item-col { min-width: 78px; text-align: left; padding: 4px 6px; }
+    .sa-daily-fit-table th.item-col, .sa-daily-fit-table td.item-col { min-width: 88px; text-align: left; padding: 4px 6px; }
     .sa-daily-fit-table th.mtd-col, .sa-daily-fit-table td.mtd-col { min-width: 62px; text-align: right; padding: 4px 6px; }
-    .sa-daily-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%; }
+    .sa-daily-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%; border-radius: 6px; }
 
     .tl-sa-detail-scroll {
       max-height: 320px; overflow-y: auto; overflow-x: auto;
@@ -412,7 +421,7 @@
     /* Modal */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 300;
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 300;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
@@ -535,19 +544,127 @@
       }
     }
 
-    @media (max-width: 640px) {
-      .topbar { padding: 10px 12px; }
-      .brand-title { font-size: 13px; }
+    /* ==================== MOBILE RESPONSIVE REFINEMENTS ==================== */
+    @media (max-width: 768px) {
+      .topbar {
+        padding: 10px 12px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 9px;
+      }
+      .brand { width: 100%; }
+      .brand-icon { width: 34px; height: 34px; font-size: 12px; border-radius: 8px; }
+      .brand-title { font-size: 12.5px; line-height: 1.25; }
       .brand-sub { font-size: 10.5px; }
-      .container { margin: 12px auto; padding: 0 10px 32px; }
-      .sa-card { padding: 12px; }
+
+      .topbar-actions {
+        width: 100%;
+        justify-content: space-between;
+        gap: 6px;
+        flex-wrap: nowrap;
+        padding-top: 7px;
+        border-top: 1px solid rgba(255, 255, 255, 0.14);
+      }
+      .sync-pill { font-size: 10.5px; padding: 4px 8px; }
+      .btn-install-pwa { padding: 5px 8px; font-size: 11px; }
+      .btn-install-pwa .pwa-label-full { display: none; }
+      .btn-install-pwa .pwa-label-short { display: inline; }
+      .bell-btn { width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0; }
+      .user-chip {
+        padding: 5px 9px;
+        font-size: 11.5px;
+        max-width: 132px;
+      }
+      .desktop-signout-btn { display: none; }
+      .notif-dropdown {
+        position: fixed;
+        top: 102px;
+        left: 10px;
+        right: 10px;
+        width: auto;
+        max-width: none;
+      }
+
+      .urgent-banner { padding: 9px 12px; font-size: 12px; }
+      .urgent-banner .btn { width: 100%; }
+
+      .container { margin: 10px auto; padding: 0 10px 28px; }
+      .auth-grid { margin-top: 12px; }
+      .card-body { padding: 14px; }
+      .card-header { padding: 12px 14px; flex-direction: column; align-items: stretch; gap: 8px; }
+
+      /* Horizontal scrollable app-style navigation bar */
+      .nav-pills {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 6px;
+        padding: 2px 2px 6px;
+        margin-bottom: 12px;
+      }
+      .nav-pills::-webkit-scrollbar { display: none; }
+      .nav-pill {
+        padding: 8px 12px;
+        font-size: 12px;
+        border-radius: 99px;
+      }
+      .nav-pill-right { margin-left: 0; }
+
+      /* Cards & Forms */
+      .sa-card { padding: 12px 11px; border-radius: 10px; }
+      .sa-title { font-size: 13px; margin-bottom: 6px; }
+      .sa-subline { font-size: 12px; margin-bottom: 10px; word-break: break-word; }
       .sa-kv-row { grid-template-columns: 1fr; gap: 4px; }
-      .sa-ref-grid { grid-template-columns: 1fr; }
-      .nav-pills { gap: 6px; }
-      .nav-pill { padding: 6px 10px; font-size: var(--fs-sm); }
-      .sa-search-row input, .sa-search-row select { width: 100%; min-width: 0; }
+      .sa-ref-grid { grid-template-columns: 1fr; gap: 6px; }
+
+      /* Prevent iOS auto-zoom when focusing inputs */
+      input, select, textarea { font-size: 16px !important; padding: 8px 10px; }
+      .sa-kv-row input, .sa-kv-row select,
+      .sa-ref-grid input, .sa-ref-grid select,
+      .sa-search-row input, .sa-search-row select,
+      .tl-filter-group input, .tl-filter-group select,
+      .admin-channel-bar select {
+        font-size: 14px !important;
+        padding: 7px 10px;
+      }
+
+      /* Filter bars stack cleanly */
+      .tl-filter-bar { flex-direction: column; align-items: stretch; gap: 8px; }
+      .tl-filter-group { width: 100%; display: grid; grid-template-columns: 1fr; gap: 6px; }
+      .tl-filter-group input, .tl-filter-group select, .tl-filter-group button { width: 100% !important; min-width: 0 !important; }
+      .sa-search-row { flex-direction: column; align-items: stretch; gap: 6px; }
+      .sa-search-row input, .sa-search-row select { width: 100% !important; min-width: 0 !important; }
+      .admin-channel-bar { flex-direction: column; align-items: stretch; gap: 6px; padding: 10px; }
       .admin-channel-bar select { width: 100%; min-width: 0; }
-      .filter-bar input { width: 100% !important; }
+      .filter-bar { width: 100%; flex-direction: column; align-items: stretch; }
+      .filter-bar input, .filter-bar select, .filter-bar button { width: 100% !important; }
+
+      /* Compact sticky columns on mobile so daily matrix scrolls comfortably */
+      .sa-daily-fit-table { min-width: 980px; font-size: 10.5px; }
+      .sa-daily-fit-table th.item-col, .sa-daily-fit-table td.item-col {
+        min-width: 76px; max-width: 96px; font-size: 10.5px; padding: 5px 5px;
+      }
+      .sa-daily-fit-table.sup-daily-fit th.item-col,
+      .sa-daily-fit-table.sup-daily-fit td.item-col {
+        min-width: 96px; max-width: 110px; padding: 4px;
+      }
+      .sup-team-select { min-width: 86px; font-size: 10.5px !important; padding: 3px 2px !important; }
+      .sa-daily-fit-table th.mtd-col, .sa-daily-fit-table td.mtd-col {
+        min-width: 52px; font-size: 10.5px; padding: 5px 4px;
+      }
+      .sup-2m-table { font-size: 11px; }
+      .sup-2m-table th, .sup-2m-table td { padding: 5px 6px; font-size: 11px; }
+      .sa-table th, .sa-table td { padding: 5px 7px; font-size: 11px; }
+
+      /* Backup stats 2-col on mobile */
+      .backup-stats-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .backup-stat-val { font-size: 16px; }
+      .modal-body { padding: 14px; }
+    }
+    @media (min-width: 769px) {
+      .btn-install-pwa .pwa-label-short { display: none; }
+      .btn-install-pwa .pwa-label-full { display: inline; }
     }
   </style>
 </head>
@@ -562,7 +679,7 @@
   <header class="topbar">
     <div class="brand">
       <div class="brand-icon">KPI</div>
-      <div>
+      <div class="brand-text">
         <div class="brand-title">SALES PERFORMANCE MANAGEMENT SYSTEM</div>
         <div class="brand-sub">Internal Use Only</div>
       </div>
@@ -570,7 +687,10 @@
 
     <div class="topbar-actions">
       <span class="sync-pill" id="cloudSyncPill">⏳ Connecting...</span>
-      <button class="btn btn-ghost-light btn-sm" onclick="openModal('pwaModal')">📱 Install App</button>
+      <button class="btn btn-ghost-light btn-sm btn-install-pwa" onclick="openModal('pwaModal')" title="Install App">
+        <span class="pwa-label-full">📱 Install App</span>
+        <span class="pwa-label-short">📱 App</span>
+      </button>
 
       <div class="bell-wrap" id="bellContainer">
         <button class="bell-btn" onclick="toggleNotif()" title="Approval Notifications">
@@ -586,18 +706,18 @@
         </div>
       </div>
 
-      <div id="userHeaderInfo" class="hidden" style="display:flex;align-items:center;gap:8px;">
+      <div id="userHeaderInfo" class="user-header-info hidden">
         <div class="user-chip-wrap">
           <button type="button" class="user-chip" onclick="toggleUserMenu()" title="Account Options & Change Password">
             <span id="headerUserLabel"></span>
-            <span style="font-size:10px;opacity:0.85;">▼</span>
+            <span style="font-size:10px;opacity:0.85;flex-shrink:0;">▼</span>
           </button>
           <div class="user-menu-dropdown" id="userMenuDropdown">
             <button type="button" class="user-menu-item" onclick="openChangePassModal()">🔑 Change Password</button>
             <button type="button" class="user-menu-item" style="color:var(--danger);" onclick="logout()">🚪 Sign Out</button>
           </div>
         </div>
-        <button class="btn btn-danger btn-sm" onclick="logout()">Sign Out</button>
+        <button class="btn btn-danger btn-sm desktop-signout-btn" onclick="logout()">Sign Out</button>
       </div>
     </div>
   </header>
@@ -1265,7 +1385,7 @@
     let dynamicCatalogs = [
       { id: "cat_channel", name: "Channels", description: "Sales business channels.", type: "system_channel", locked: true },
       { id: "cat_team", name: "Teams", description: "Sales teams assigned under each channel.", type: "system_team", locked: true },
-      { id: "cat_product", name: "Products", description: "Synced directly with the Daily Sales Entry form.", type: "flat", locked: false, items: ["Solar", "SF.TW", "SF.CD", "Xsell", "PL", "PL bundle"] },
+      { id: "cat_product", name: "Products", description: "Synced directly with the Daily Sales Entry form & Reports.", type: "flat", locked: false, items: ["SF_TW", "SF_CD", "SOLAR", "XSELL", "PL/PL Bundle"] },
       { id: "cat_source", name: "Lead Sources", description: "Incoming customer lead source classification.", type: "flat", locked: false, items: ["Self-gen", "Company Lead", "Existing Customer Referral", "Social Media / Zalo"] }
     ];
     let activeCatalogId = "cat_channel";
@@ -1523,6 +1643,68 @@
       return `<span class="badge badge-pending">Pending</span>`;
     }
 
+    // ==================== DYNAMIC PRODUCTS HELPERS ====================
+    function getMainProductList() {
+      const cat = dynamicCatalogs.find(c => c.id === "cat_product");
+      const list = (cat && cat.type === "flat" && Array.isArray(cat.items)) ? cat.items : [];
+      return list.length > 0 ? list.map(x => String(x).trim()).filter(Boolean) : ["SF_TW", "SF_CD", "SOLAR", "XSELL", "PL/PL Bundle"];
+    }
+    function getProductRowSpecs(prodList) {
+      return [
+        { key: "loans", label: "#Loan", isVol: false },
+        ...prodList.map(p => ({ key: p, label: p, isVol: true }))
+      ];
+    }
+    function createEmptyProductBucket(prodList, includeLoans = true) {
+      const obj = { total: 0 };
+      if (includeLoans) obj.loans = 0;
+      prodList.forEach(p => { obj[p] = 0; });
+      return obj;
+    }
+    function matchProductKey(rawProd, prodList) {
+      if (!rawProd) return null;
+      const s = String(rawProd).trim();
+      const sLower = s.toLowerCase();
+      const exact = prodList.find(p => p.trim().toLowerCase() === sLower);
+      if (exact) return exact;
+      const clean = str => String(str || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const sc = clean(s);
+      const fuzzy = prodList.find(p => clean(p) === sc);
+      if (fuzzy) return fuzzy;
+      if (sc === "tw" || sc === "sftw") return prodList.find(p => clean(p).includes("tw")) || null;
+      if (sc === "cd" || sc === "sfcd") return prodList.find(p => clean(p).includes("cd")) || null;
+      if (sc === "solar") return prodList.find(p => clean(p).includes("solar")) || null;
+      if (sc === "xsell") return prodList.find(p => clean(p).includes("xsell")) || null;
+      if (sc === "plbundle" || sc === "bundlepl" || sc === "plplbundle") {
+        return prodList.find(p => clean(p).includes("bundle")) || prodList.find(p => clean(p) === "pl") || null;
+      }
+      if (sc === "pl") {
+        return prodList.find(p => clean(p) === "pl") || prodList.find(p => clean(p).includes("pl")) || null;
+      }
+      return null;
+    }
+    function nowTimeStr() { return new Date().toLocaleTimeString("en-GB", { hour12: false }); }
+    function getDaysInMonth(yearMonth) {
+      const [y, m] = yearMonth.split("-").map(Number);
+      return new Date(y, m, 0).getDate();
+    }
+    function getRecentMonthWindow(refMonth, count = MONTH_RETENTION_LIMIT) {
+      const [y, m] = refMonth.split("-").map(Number);
+      const shortNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      const res = [];
+      for (let i = 0; i < count; i++) {
+        const dt = new Date(y, m - 1 - i, 1);
+        res.push({ key: `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}`, label: `${shortNames[dt.getMonth()]}'${String(dt.getFullYear()).slice(2)}` });
+      }
+      return res;
+    }
+    function pruneOldMonthlyData(keepMonths = MONTH_RETENTION_LIMIT) {
+      const allowed = new Set(getRecentMonthWindow(CURRENT_MONTH, keepMonths).map(m => m.key));
+      compressedM2Monthly = compressedM2Monthly.filter(r => allowed.has(r.month));
+      compressedM1Daily = compressedM1Daily.filter(r => allowed.has((r.date || "").slice(0, 7)));
+      dailyRolledUpByDay = dailyRolledUpByDay.filter(r => allowed.has((r.date || "").slice(0, 7)));
+    }
+
     // ==================== NOTIFICATIONS ====================
     function updateNotifications() {
       const list = getPendingApprovalsFor(currentUser);
@@ -1701,7 +1883,7 @@
     async function handleForgotPass() {
       const phone = document.getElementById("forgotPhone").value.trim(), idCode = document.getElementById("forgotIdCode").value.trim().toLowerCase(), email = document.getElementById("forgotEmail").value.trim().toLowerCase();
       const fb = document.getElementById("forgotFeedback");
-      const u = users.find(x => x.phone === phone && x.idCode.toLowerCase() === idCode && x.email.toLowerCase() === email);
+      const u = users.find(x => x.phone === phone && (x.idCode || "").toLowerCase() === idCode && (x.email || "").toLowerCase() === email);
       if (!u) { fb.innerHTML = `<div class="alert-inline alert-danger">The provided information does not match our records.</div>`; return; }
       const temp = Math.random().toString(36).slice(-6).toUpperCase();
       u.pass = temp; u.mustChangePass = true;
@@ -1779,8 +1961,12 @@
           <button class="nav-pill ${activeDashTab === 'backup' ? 'active' : ''}" onclick="switchDashTab('backup')">6. Backup &amp; Restore</button>
         `;
       }
-      html += `<button class="nav-pill" onclick="openChangePassModal()" style="margin-left:auto;">🔑 Change Password</button>`;
+      html += `<button class="nav-pill nav-pill-right" onclick="openChangePassModal()">🔑 Change Password</button>`;
       document.getElementById("dashboardNav").innerHTML = html;
+      const activeBtn = document.querySelector("#dashboardNav .nav-pill.active");
+      if (activeBtn && window.innerWidth <= 768) {
+        activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
     }
 
     function hideAllDashViews() {
@@ -1812,78 +1998,46 @@
       else if (tab === "backup") { document.getElementById("viewAdminBackup").classList.remove("hidden"); renderBackupView(); }
     }
 
-    function getMainProductList() {
-      const cat = dynamicCatalogs.find(c => c.id === "cat_product");
-      return (cat && cat.type === "flat" && Array.isArray(cat.items)) ? cat.items : ["Solar", "SF.TW", "SF.CD", "Xsell", "PL", "PL bundle"];
-    }
-    function nowTimeStr() { return new Date().toLocaleTimeString("en-GB", { hour12: false }); }
-    function normalizeProdKey(p) {
-      const s = String(p || "").trim().toLowerCase();
-      if (s === "cd" || s === "sf.cd") return "SF.CD";
-      if (s === "tw" || s === "sf.tw") return "SF.TW";
-      if (s === "solar") return "Solar";
-      if (s === "pl") return "PL";
-      if (s === "xsell" || s === "x-sell") return "Xsell";
-      if (s === "bundle pl" || s === "pl.bundle" || s === "pl bundle") return "PL.bundle";
-      return p;
-    }
-    function getDaysInMonth(yearMonth) {
-      const [y, m] = yearMonth.split("-").map(Number);
-      return new Date(y, m, 0).getDate();
-    }
-    function getRecentMonthWindow(refMonth, count = MONTH_RETENTION_LIMIT) {
-      const [y, m] = refMonth.split("-").map(Number);
-      const shortNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-      const res = [];
-      for (let i = 0; i < count; i++) {
-        const dt = new Date(y, m - 1 - i, 1);
-        res.push({ key: `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}`, label: `${shortNames[dt.getMonth()]}'${String(dt.getFullYear()).slice(2)}` });
-      }
-      return res;
-    }
-    function pruneOldMonthlyData(keepMonths = MONTH_RETENTION_LIMIT) {
-      const allowed = new Set(getRecentMonthWindow(CURRENT_MONTH, keepMonths).map(m => m.key));
-      compressedM2Monthly = compressedM2Monthly.filter(r => allowed.has(r.month));
-      compressedM1Daily = compressedM1Daily.filter(r => allowed.has((r.date || "").slice(0, 7)));
-      dailyRolledUpByDay = dailyRolledUpByDay.filter(r => allowed.has((r.date || "").slice(0, 7)));
-    }
-
-    // ==================== SHARED DAILY + 6M MATRIX ====================
+    // ==================== SHARED DAILY + 6M MATRIX (DYNAMIC PRODUCTS) ====================
     function renderPerfMatrices(dailyTableId, recent6MTableId, matchSaleFn) {
       pruneOldMonthlyData(MONTH_RETENTION_LIMIT);
       const [curYear, curMonthNum] = CURRENT_MONTH.split("-");
       const totalDaysInMonth = getDaysInMonth(CURRENT_MONTH);
       const todayDayNum = TODAY_DATE.startsWith(`${CURRENT_MONTH}-`) ? parseInt(TODAY_DATE.slice(8, 10), 10) : -1;
-      const rowSpecs = [
-        { key: "loans", label: "#Loan", isVol: false },
-        { key: "SF.TW", label: "Vol. TW", isVol: true },
-        { key: "SF.CD", label: "Vol. CD", isVol: true },
-        { key: "Solar", label: "Solar", isVol: true },
-        { key: "Xsell", label: "Xsell", isVol: true },
-        { key: "PL", label: "PL", isVol: true },
-        { key: "PL.bundle", label: "PL bundle", isVol: true }
-      ];
+
+      const prodList = getMainProductList();
+      const rowSpecs = getProductRowSpecs(prodList);
       const days = {};
-      for (let d = 1; d <= totalDaysInMonth; d++) days[d] = { loans: 0, "SF.TW": 0, "SF.CD": 0, "Solar": 0, "Xsell": 0, "PL": 0, "PL.bundle": 0, total: 0 };
+      for (let d = 1; d <= totalDaysInMonth; d++) days[d] = createEmptyProductBucket(prodList, true);
 
       dailyRolledUpByDay.forEach(r => {
         if (!matchSaleFn(r.saleId) || !r.date.startsWith(`${CURRENT_MONTH}-`)) return;
         const d = parseInt(r.date.slice(8, 10), 10); if (!days[d]) return;
         days[d].loans += r.loans || 0;
-        ["SF.TW","SF.CD","Solar","Xsell","PL","PL.bundle"].forEach(k => { const v = Number(r.products?.[k] || 0); days[d][k] += v; days[d].total += v; });
+        let rowSum = 0;
+        Object.entries(r.products || {}).forEach(([rawK, rawV]) => {
+          const v = Number(rawV || 0);
+          if (!v) return;
+          const mk = matchProductKey(rawK, prodList);
+          if (mk && days[d][mk] !== undefined) days[d][mk] += v;
+          rowSum += v;
+        });
+        days[d].total += rowSum || Number(r.total || 0);
       });
       dailySalesDetails.forEach(r => {
         if (!matchSaleFn(r.saleId) || !r.date.startsWith(`${CURRENT_MONTH}-`)) return;
         const d = parseInt(r.date.slice(8, 10), 10); if (!days[d]) return;
-        const k = normalizeProdKey(r.product), v = Number(r.amount) || 0;
-        days[d].loans += 1; if (days[d][k] !== undefined) days[d][k] += v; days[d].total += v;
+        const mk = matchProductKey(r.product, prodList), v = Number(r.amount) || 0;
+        days[d].loans += 1;
+        if (mk && days[d][mk] !== undefined) days[d][mk] += v;
+        days[d].total += v;
       });
 
       const displayDays = Array.from({ length: totalDaysInMonth }, (_, i) => i + 1);
-      const mtd = { loans: 0, "SF.TW": 0, "SF.CD": 0, "Solar": 0, "Xsell": 0, "PL": 0, "PL.bundle": 0, total: 0 };
+      const mtd = createEmptyProductBucket(prodList, true);
       displayDays.forEach(d => {
         mtd.loans += days[d].loans;
-        ["SF.TW","SF.CD","Solar","Xsell","PL","PL.bundle"].forEach(k => mtd[k] += days[d][k]);
+        prodList.forEach(p => { mtd[p] += days[d][p]; });
         mtd.total += days[d].total;
       });
 
@@ -1904,19 +2058,27 @@
 
       const months = getRecentMonthWindow(CURRENT_MONTH, MONTH_RETENTION_LIMIT);
       const mData = {};
-      months.forEach(m => { mData[m.key] = { loans: 0, "SF.TW": 0, "SF.CD": 0, "Solar": 0, "Xsell": 0, "PL": 0, "PL.bundle": 0, total: 0 }; });
+      months.forEach(m => { mData[m.key] = createEmptyProductBucket(prodList, true); });
       mData[CURRENT_MONTH] = { ...mtd };
       compressedM1Daily.forEach(r => {
         if (!matchSaleFn(r.saleId)) return;
         const mk = (r.date || "").slice(0, 7); if (!mData[mk] || mk === CURRENT_MONTH) return;
         mData[mk].loans += r.cases || 0;
-        ["SF.TW","SF.CD","Solar","Xsell","PL","PL.bundle"].forEach(k => { mData[mk][k] += Number(r.products?.[k] || 0); });
+        Object.entries(r.products || {}).forEach(([rawK, rawV]) => {
+          const v = Number(rawV || 0);
+          const pk = matchProductKey(rawK, prodList);
+          if (pk && mData[mk][pk] !== undefined) mData[mk][pk] += v;
+        });
         mData[mk].total += Number(r.amount || 0);
       });
       compressedM2Monthly.forEach(r => {
         if (!matchSaleFn(r.saleId) || !mData[r.month] || r.month === CURRENT_MONTH) return;
         mData[r.month].loans += r.cases || 0;
-        ["SF.TW","SF.CD","Solar","Xsell","PL","PL.bundle"].forEach(k => { mData[r.month][k] += Number(r.products?.[k] || 0); });
+        Object.entries(r.products || {}).forEach(([rawK, rawV]) => {
+          const v = Number(rawV || 0);
+          const pk = matchProductKey(rawK, prodList);
+          if (pk && mData[r.month][pk] !== undefined) mData[r.month][pk] += v;
+        });
         mData[r.month].total += Number(r.amount || 0);
       });
 
@@ -2035,7 +2197,7 @@
         : rows.map(r => `<tr><td style="font-weight:600;">${r.custName}</td><td>${r.contractNo}</td><td>${r.custPhone}</td><td>${r.relType||"—"}</td><td>${r.relName||"—"}</td><td>${r.relPhone||"—"}</td></tr>`).join("");
     }
 
-    // ==================== TL VIEWS ====================
+    // ==================== TL VIEWS (DYNAMIC PRODUCTS) ====================
     function getTlTeamSAs() {
       return users.filter(u => u.role === "SA" && u.channel === currentUser.channel && u.team === currentUser.team);
     }
@@ -2053,26 +2215,34 @@
       document.getElementById("tlPerfSubline").textContent =
         `${currentUser.name.toUpperCase()} (TL) • ${currentUser.idCode} • ${currentUser.channel} • ${currentUser.team || "—"}`;
 
+      const prodList = getMainProductList();
       const teamSAs = getTlTeamSAs().filter(u => u.status === "Active");
       const saIdSet = new Set(teamSAs.map(s => s.id));
 
-      const grand = { loans: 0, "SF.TW": 0, "SF.CD": 0, "Solar": 0, "Xsell": 0, "PL": 0, "PL.bundle": 0, total: 0 };
+      const grand = createEmptyProductBucket(prodList, true);
       const saRowsHtml = teamSAs.map(sa => {
-        const b = { loans: 0, "SF.TW": 0, "SF.CD": 0, "Solar": 0, "Xsell": 0, "PL": 0, "PL.bundle": 0, total: 0 };
+        const b = createEmptyProductBucket(prodList, true);
         dailySalesDetails.forEach(r => {
           if (r.saleId !== sa.id) return;
           if (tlPerfFilterMode === "DAY" ? r.date !== selDate : !r.date.startsWith(`${CURRENT_MONTH}-`)) return;
-          const k = normalizeProdKey(r.product), v = Number(r.amount) || 0;
-          b.loans += 1; if (b[k] !== undefined) b[k] += v; b.total += v;
+          const mk = matchProductKey(r.product, prodList), v = Number(r.amount) || 0;
+          b.loans += 1; if (mk && b[mk] !== undefined) b[mk] += v; b.total += v;
         });
         dailyRolledUpByDay.forEach(r => {
           if (r.saleId !== sa.id) return;
           if (tlPerfFilterMode === "DAY" ? r.date !== selDate : !r.date.startsWith(`${CURRENT_MONTH}-`)) return;
           b.loans += r.loans || 0;
-          ["SF.TW","SF.CD","Solar","Xsell","PL","PL.bundle"].forEach(k => { const v = Number(r.products?.[k] || 0); b[k] += v; b.total += v; });
+          let rowSum = 0;
+          Object.entries(r.products || {}).forEach(([rawK, rawV]) => {
+            const v = Number(rawV || 0);
+            const mk = matchProductKey(rawK, prodList);
+            if (mk && b[mk] !== undefined) b[mk] += v;
+            rowSum += v;
+          });
+          b.total += rowSum || Number(r.total || 0);
         });
         grand.loans += b.loans;
-        ["SF.TW","SF.CD","Solar","Xsell","PL","PL.bundle"].forEach(k => grand[k] += b[k]);
+        prodList.forEach(p => grand[p] += b[p]);
         grand.total += b.total;
 
         return `
@@ -2081,38 +2251,29 @@
             <td style="font-weight:600;">${sa.name}</td>
             <td>${getStatusBadge(sa.status)}</td>
             <td class="num">${formatLoans(b.loans)}</td>
-            <td class="num">${formatVol(b["SF.TW"])}</td>
-            <td class="num">${formatVol(b["SF.CD"])}</td>
-            <td class="num">${formatVol(b["Solar"])}</td>
-            <td class="num">${formatVol(b["Xsell"])}</td>
-            <td class="num">${formatVol(b["PL"])}</td>
-            <td class="num">${formatVol(b["PL.bundle"])}</td>
+            ${prodList.map(p => `<td class="num">${formatVol(b[p])}</td>`).join("")}
             <td class="num" style="font-weight:700;">${formatVol(b.total, "-")}</td>
           </tr>
         `;
       }).join("");
 
       const filterLabel = tlPerfFilterMode === "DAY" ? `${formatShortDate(selDate)}` : `${getMonthLabel(CURRENT_MONTH)} MTD`;
+      const totalCols = 5 + prodList.length;
       document.getElementById("tlPerfSaDetailTable").innerHTML = `
         <thead>
           <tr>
             <th>SA ID Code</th><th>SA Name</th><th>Status</th>
-            <th class="num">#Loan</th><th class="num">Vol. TW</th><th class="num">Vol. CD</th>
-            <th class="num">Solar</th><th class="num">Xsell</th><th class="num">PL</th>
-            <th class="num">PL bundle</th><th class="num">Total Vol</th>
+            <th class="num">#Loan</th>
+            ${prodList.map(p => `<th class="num">${p}</th>`).join("")}
+            <th class="num">Total Vol</th>
           </tr>
         </thead>
         <tbody>
-          ${saRowsHtml || `<tr><td colspan="11" style="text-align:center;color:var(--text-muted);padding:14px;">No active Sale Agents in this team.</td></tr>`}
+          ${saRowsHtml || `<tr><td colspan="${totalCols}" style="text-align:center;color:var(--text-muted);padding:14px;">No active Sale Agents in this team.</td></tr>`}
           <tr class="sa-grand">
             <td colspan="3">Grand Total (${filterLabel})</td>
             <td class="num">${formatLoans(grand.loans, "0")}</td>
-            <td class="num">${formatVol(grand["SF.TW"], "-")}</td>
-            <td class="num">${formatVol(grand["SF.CD"], "-")}</td>
-            <td class="num">${formatVol(grand["Solar"], "-")}</td>
-            <td class="num">${formatVol(grand["Xsell"], "-")}</td>
-            <td class="num">${formatVol(grand["PL"], "-")}</td>
-            <td class="num">${formatVol(grand["PL.bundle"], "-")}</td>
+            ${prodList.map(p => `<td class="num">${formatVol(grand[p], "-")}</td>`).join("")}
             <td class="num">${formatVol(grand.total, "-")}</td>
           </tr>
         </tbody>
@@ -2465,18 +2626,11 @@
       );
       const saIdSet = new Set(targetSAs.map(s => s.id));
 
-      const rowSpecs = [
-        { key: "loans", label: "#Loan", isVol: false },
-        { key: "SF.TW", label: "Vol. TW", isVol: true },
-        { key: "SF.CD", label: "Vol. CD", isVol: true },
-        { key: "Solar", label: "Solar", isVol: true },
-        { key: "Xsell", label: "Xsell", isVol: true },
-        { key: "PL", label: "PL", isVol: true },
-        { key: "PL.bundle", label: "PL bundle", isVol: true }
-      ];
+      const prodList = getMainProductList();
+      const rowSpecs = getProductRowSpecs(prodList);
       const days = {};
       for (let d = 1; d <= totalDaysInMonth; d++) {
-        days[d] = { loans: 0, "SF.TW": 0, "SF.CD": 0, "Solar": 0, "Xsell": 0, "PL": 0, "PL.bundle": 0, total: 0 };
+        days[d] = createEmptyProductBucket(prodList, true);
       }
 
       dailyRolledUpByDay.forEach(r => {
@@ -2484,27 +2638,31 @@
         const d = parseInt(r.date.slice(8, 10), 10);
         if (!days[d]) return;
         days[d].loans += r.loans || 0;
-        ["SF.TW","SF.CD","Solar","Xsell","PL","PL.bundle"].forEach(k => {
-          const v = Number(r.products?.[k] || 0);
-          days[d][k] += v;
-          days[d].total += v;
+        let rowSum = 0;
+        Object.entries(r.products || {}).forEach(([rawK, rawV]) => {
+          const v = Number(rawV || 0);
+          if (!v) return;
+          const mk = matchProductKey(rawK, prodList);
+          if (mk && days[d][mk] !== undefined) days[d][mk] += v;
+          rowSum += v;
         });
+        days[d].total += rowSum || Number(r.total || 0);
       });
       dailySalesDetails.forEach(r => {
         if (!saIdSet.has(r.saleId) || !r.date.startsWith(`${CURRENT_MONTH}-`)) return;
         const d = parseInt(r.date.slice(8, 10), 10);
         if (!days[d]) return;
-        const k = normalizeProdKey(r.product), v = Number(r.amount) || 0;
+        const mk = matchProductKey(r.product, prodList), v = Number(r.amount) || 0;
         days[d].loans += 1;
-        if (days[d][k] !== undefined) days[d][k] += v;
+        if (mk && days[d][mk] !== undefined) days[d][mk] += v;
         days[d].total += v;
       });
 
       const displayDays = Array.from({ length: totalDaysInMonth }, (_, i) => i + 1);
-      const mtd = { loans: 0, "SF.TW": 0, "SF.CD": 0, "Solar": 0, "Xsell": 0, "PL": 0, "PL.bundle": 0, total: 0 };
+      const mtd = createEmptyProductBucket(prodList, true);
       displayDays.forEach(d => {
         mtd.loans += days[d].loans;
-        ["SF.TW","SF.CD","Solar","Xsell","PL","PL.bundle"].forEach(k => mtd[k] += days[d][k]);
+        prodList.forEach(p => { mtd[p] += days[d][p]; });
         mtd.total += days[d].total;
       });
 
@@ -2553,6 +2711,7 @@
       const chName = getActiveChannelName();
       const teams = getSupChannelTeams();
       const [curM, prevM] = getRecentMonthWindow(CURRENT_MONTH, 2);
+      const prodList = getMainProductList();
 
       const fmtPct = (curr, prev) => {
         if (!prev || prev <= 0) return curr > 0 ? "+100.0%" : "-";
@@ -2562,7 +2721,7 @@
 
       const grand = {
         activeSaCur: 0, activeSaPrev: 0,
-        "SF.TW": 0, "SF.CD": 0, "Solar": 0, "Xsell": 0, "PL": 0, "PL.bundle": 0,
+        products: createEmptyProductBucket(prodList, false),
         totalCur: 0, totalPrev: 0
       };
 
@@ -2574,22 +2733,26 @@
           : activeSaCur;
 
         const saIdSet = new Set(allTeamSAs.map(u => u.id));
-        const cur = { "SF.TW": 0, "SF.CD": 0, "Solar": 0, "Xsell": 0, "PL": 0, "PL.bundle": 0, total: 0 };
+        const cur = createEmptyProductBucket(prodList, false);
         let prevTotal = 0;
 
         dailySalesDetails.forEach(r => {
           if (!saIdSet.has(r.saleId) || !r.date.startsWith(`${curM.key}-`)) return;
-          const k = normalizeProdKey(r.product), v = Number(r.amount) || 0;
-          if (cur[k] !== undefined) cur[k] += v;
+          const mk = matchProductKey(r.product, prodList), v = Number(r.amount) || 0;
+          if (mk && cur[mk] !== undefined) cur[mk] += v;
           cur.total += v;
         });
         dailyRolledUpByDay.forEach(r => {
           if (!saIdSet.has(r.saleId) || !r.date.startsWith(`${curM.key}-`)) return;
-          ["SF.TW","SF.CD","Solar","Xsell","PL","PL.bundle"].forEach(k => {
-            const v = Number(r.products?.[k] || 0);
-            cur[k] += v;
-            cur.total += v;
+          let rowSum = 0;
+          Object.entries(r.products || {}).forEach(([rawK, rawV]) => {
+            const v = Number(rawV || 0);
+            if (!v) return;
+            const mk = matchProductKey(rawK, prodList);
+            if (mk && cur[mk] !== undefined) cur[mk] += v;
+            rowSum += v;
           });
+          cur.total += rowSum || Number(r.total || 0);
         });
 
         compressedM1Daily.forEach(r => {
@@ -2606,7 +2769,7 @@
 
         grand.activeSaCur += activeSaCur;
         grand.activeSaPrev += activeSaPrev;
-        ["SF.TW","SF.CD","Solar","Xsell","PL","PL.bundle"].forEach(k => grand[k] += cur[k]);
+        prodList.forEach(p => { grand.products[p] += cur[p]; });
         grand.totalCur += cur.total;
         grand.totalPrev += prevTotal;
 
@@ -2614,12 +2777,7 @@
           <tr>
             <td class="team-cell">${teamName}</td>
             <td>${formatLoans(activeSaCur, "0")}</td>
-            <td>${formatVol(cur["SF.TW"])}</td>
-            <td>${formatVol(cur["SF.CD"])}</td>
-            <td>${formatVol(cur["Solar"])}</td>
-            <td>${formatVol(cur["Xsell"])}</td>
-            <td>${formatVol(cur["PL"])}</td>
-            <td>${formatVol(cur["PL.bundle"])}</td>
+            ${prodList.map(p => `<td>${formatVol(cur[p])}</td>`).join("")}
             <td>${formatVol(cur.total, "-")}</td>
             <td class="col-prev">${formatVol(prevTotal, "-")}</td>
             <td class="col-pct">${fmtPct(cur.total, prevTotal)}</td>
@@ -2632,27 +2790,23 @@
 
       const gVolPerSaCur = grand.activeSaCur > 0 ? grand.totalCur / grand.activeSaCur : 0;
       const gVolPerSaPrev = grand.activeSaPrev > 0 ? grand.totalPrev / grand.activeSaPrev : 0;
+      const totalCols = 8 + prodList.length;
 
       document.getElementById("supPerf2MonthsTable").innerHTML = `
         <thead>
           <tr>
             <th class="col-left">Team Name</th><th>#Active SA</th>
-            <th>Vol. TW</th><th>Vol. CD</th><th>Solar</th><th>Xsell</th><th>PL</th><th>PL bundle</th>
+            ${prodList.map(p => `<th>${p}</th>`).join("")}
             <th>Total Vol (${curM.label})</th><th>Total Vol (${prevM.label})</th><th>% (+/-)</th>
             <th>Vol/SA (${curM.label})</th><th>Vol/SA (${prevM.label})</th><th>% (+/-)</th>
           </tr>
         </thead>
         <tbody>
-          ${rowsHtml || `<tr><td colspan="14" style="text-align:center;color:var(--text-muted);padding:14px;">No teams configured in this channel.</td></tr>`}
+          ${rowsHtml || `<tr><td colspan="${totalCols}" style="text-align:center;color:var(--text-muted);padding:14px;">No teams configured in this channel.</td></tr>`}
           <tr class="sa-grand">
             <td class="col-left">Grand Total</td>
             <td>${formatLoans(grand.activeSaCur, "0")}</td>
-            <td>${formatVol(grand["SF.TW"], "-")}</td>
-            <td>${formatVol(grand["SF.CD"], "-")}</td>
-            <td>${formatVol(grand["Solar"], "-")}</td>
-            <td>${formatVol(grand["Xsell"], "-")}</td>
-            <td>${formatVol(grand["PL"], "-")}</td>
-            <td>${formatVol(grand["PL.bundle"], "-")}</td>
+            ${prodList.map(p => `<td>${formatVol(grand.products[p], "-")}</td>`).join("")}
             <td>${formatVol(grand.totalCur, "-")}</td>
             <td class="col-prev">${formatVol(grand.totalPrev, "-")}</td>
             <td class="col-pct">${fmtPct(grand.totalCur, grand.totalPrev)}</td>
