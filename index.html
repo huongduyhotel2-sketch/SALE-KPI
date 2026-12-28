@@ -1937,15 +1937,21 @@
       if (!idCode || !name || !phone || !email || !pass || pass.length < 6) {
         fb.innerHTML = `<div class="alert-inline alert-danger">Please fill in all required fields (*) with password ≥ 6 characters.</div>`; return;
       }
-      if (users.some(u => u.phone === phone)) { fb.innerHTML = `<div class="alert-inline alert-danger">This phone number is already registered.</div>`; return; }
+      const existing = users.find(u => u.phone === phone);
+      if (existing && existing.status !== "Rejected") { fb.innerHTML = `<div class="alert-inline alert-danger">This phone number is already registered.</div>`; return; }
       let status = role === "TL" ? "Pend Sup approval" : (role === "Sup" ? "Pend Admin approval" : "Pend TL approval");
       const newUser = {
-        id: "u_" + Date.now(), role, level: getLevelFromRole(role), name, idCode, phone, email, channel, team, pass, status,
+        id: existing ? existing.id : ("u_" + Date.now()), role, level: getLevelFromRole(role), name, idCode, phone, email, channel, team, pass, status,
         approvalType: "NEW_CODE", stage1Status: role === "Sup" ? "Approved" : "Pending", stage2Status: role === "Sup" ? "Pending" : "Waiting",
         rejectReason: "", approvalNote: "", mustChangePass: false,
         kpi: role === "SA" ? { leads: 0, calls: 0, deals: 0, target: 300, revenue: 0 } : null
       };
-      users.unshift(newUser);
+      if (existing) {
+        const idx = users.findIndex(u => u.id === existing.id);
+        if (idx !== -1) users[idx] = newUser;
+      } else {
+        users.unshift(newUser);
+      }
       await saveUserToCloud(newUser);
       updateNotifications();
       fb.innerHTML = `<div class="alert-inline alert-success">✅ Registration submitted successfully!</div>`;
