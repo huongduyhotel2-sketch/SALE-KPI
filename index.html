@@ -374,6 +374,9 @@
       color: var(--primary); cursor: pointer;
     }
     .sa-action-link:hover { background: var(--primary-light); border-color: var(--primary); }
+    .sa-action-link.sa-action-delete { color: var(--danger); border-color: #fecaca; }
+    .sa-action-link.sa-action-delete:hover { background: var(--danger-bg); border-color: var(--danger); }
+    .sa-action-btns { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
     .sa-perf-layout { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
     .sa-perf-section-label {
       font-size: var(--fs-sm); font-weight: 700; color: #334155; margin-bottom: 6px;
@@ -1678,6 +1681,48 @@
         setSyncPill("ok", "🟢 Cloud Live");
       }
     }
+    async function deleteSaleFromCloud(id, saleRecord) {
+      if (!sb || !id) return true;
+      try {
+        const { error } = await sb.from("daily_sales_details").delete().eq("id", id);
+        if (error) throw error;
+        if (saleRecord) {
+          const { data: vRows } = await sb.from("customer_vault")
+            .select("id")
+            .eq("sale_id", saleRecord.saleId)
+            .eq("date", saleRecord.date)
+            .eq("contract_no", saleRecord.contractNo)
+            .limit(1);
+          if (Array.isArray(vRows) && vRows.length > 0 && vRows[0].id != null) {
+            const { error: vErr } = await sb.from("customer_vault").delete().eq("id", vRows[0].id);
+            if (vErr) console.error("Vault delete sync error:", vErr);
+          }
+        }
+        setSyncPill("ok", "🟢 Cloud Live");
+        return true;
+      } catch (err) {
+        console.error("Sale delete sync error:", err);
+        setSyncPill("err", "🔴 Sync Error");
+        return false;
+      }
+    }
+    async function deleteCrossFromCloud(id) {
+      if (!sb || !id) return true;
+      try {
+        const { error } = await sb.from("cross_sell_records").delete().eq("id", id);
+        if (error) throw error;
+        setSyncPill("ok", "🟢 Cloud Live");
+        return true;
+      } catch (err) {
+        console.error("Cross-sell delete sync error:", err);
+        setSyncPill("err", "🔴 Sync Error");
+        return false;
+      }
+    }
+    function getLiveTodayDate() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
 
     // ==================== HELPERS ====================
     function getLevelFromRole(role) { return role === "Admin" ? 1 : (role === "Sup" ? 2 : (role === "TL" ? 3 : 4)); }
@@ -2177,7 +2222,7 @@
       const list = dailySalesDetails.filter(r => r.saleId === currentUser.id && r.date === TODAY_DATE);
       document.getElementById("saDsTableBody").innerHTML = list.length === 0
         ? `<tr><td colspan="11" style="text-align:center;color:var(--text-muted);padding:16px;">No sales entries recorded for ${formatShortDate(TODAY_DATE)}.</td></tr>`
-        : list.map(r => `<tr><td>${formatShortDate(r.date)}</td><td>${(r.time||"").slice(0,5)}</td><td>${r.product}</td><td style="font-weight:600;">${r.custName}</td><td>${r.contractNo}</td><td>${r.custPhone}</td><td class="num">${formatVol(r.amount, "0.0")}</td><td>${r.relType||""}</td><td>${r.relName||""}</td><td>${r.relPhone||""}</td><td style="text-align:center;"><button type="button" class="sa-action-link" onclick="editSaSale('${r.id}')">Edit</button></td></tr>`).join("");
+        : list.map(r => `<tr><td>${formatShortDate(r.date)}</td><td>${(r.time||"").slice(0,5)}</td><td>${r.product}</td><td style="font-weight:600;">${r.custName}</td><td>${r.contractNo}</td><td>${r.custPhone}</td><td class="num">${formatVol(r.amount, "0.0")}</td><td>${r.relType||""}</td><td>${r.relName||""}</td><td>${r.relPhone||""}</td><td style="text-align:center;"><div class="sa-action-btns"><button type="button" class="sa-action-link" onclick="editSaSale('${r.id}')">Edit</button><button type="button" class="sa-action-link sa-action-delete" onclick="deleteSaSale('${r.id}')">Delete</button></div></td></tr>`).join("");
     }
     async function submitSaSale() {
       const editId = document.getElementById("saDsEditId").value, custName = document.getElementById("saDsCustName").value.trim();
@@ -2190,6 +2235,11 @@
       if (editId) {
         const idx = dailySalesDetails.findIndex(x => x.id === editId);
         if (idx !== -1) {
+          if (dailySalesDetails[idx].date !== getLiveTodayDate()) {
+            fb.innerHTML = `<div class="alert-inline alert-danger">Edit is only allowed for entries created today.</div>`;
+            resetSaSaleForm(false); renderSaSalesView();
+            return;
+          }
           dailySalesDetails[idx] = { ...dailySalesDetails[idx], product, custName, custPhone, contractNo, amount, relType, relName, relPhone, updatedAt: stamp };
           await saveSaleToCloud(dailySalesDetails[idx]);
         }
@@ -2206,6 +2256,10 @@
     }
     function editSaSale(id) {
       const r = dailySalesDetails.find(x => x.id === id); if (!r) return;
+      if (r.date !== getLiveTodayDate()) {
+        document.getElementById("saDsFeedback").innerHTML = `<div class="alert-inline alert-danger">Edit is only allowed for entries created today.</div>`;
+        return;
+      }
       document.getElementById("saDsEditId").value = r.id; document.getElementById("saDsCustName").value = r.custName;
       document.getElementById("saDsProduct").value = r.product; document.getElementById("saDsContractNo").value = r.contractNo;
       document.getElementById("saDsCustPhone").value = r.custPhone; document.getElementById("saDsAmount").value = r.amount;
@@ -2217,11 +2271,42 @@
       document.getElementById("saSalesFormTitle").textContent = "DAILY SALES ENTRY"; document.getElementById("saDsSubmitBtn").textContent = "Save Entry";
       if (clearMsg) document.getElementById("saDsFeedback").innerHTML = "";
     }
+    function deleteSaSale(id) {
+      const r = dailySalesDetails.find(x => x.id === id); if (!r) return;
+      const fb = document.getElementById("saDsFeedback");
+      if (r.date !== getLiveTodayDate()) {
+        fb.innerHTML = `<div class="alert-inline alert-danger">Delete is only allowed for entries created today.</div>`;
+        return;
+      }
+      requestDeleteConfirm(
+        `Delete sales entry for <strong>${r.custName}</strong> (${r.contractNo} • ${formatVol(r.amount, "0.0")} M VND)?`,
+        async () => {
+          const targetIdx = dailySalesDetails.findIndex(x => x.id === id);
+          if (targetIdx === -1) return;
+          const target = dailySalesDetails[targetIdx];
+          if (target.date !== getLiveTodayDate()) {
+            fb.innerHTML = `<div class="alert-inline alert-danger">Delete is only allowed for entries created today.</div>`;
+            return;
+          }
+          const ok = await deleteSaleFromCloud(id, target);
+          if (!ok) {
+            fb.innerHTML = `<div class="alert-inline alert-danger">Failed to delete entry on cloud. Please try again.</div>`;
+            return;
+          }
+          dailySalesDetails.splice(targetIdx, 1);
+          const vIdx = customerVault.findIndex(v => v.saleId === target.saleId && v.date === target.date && v.contractNo === target.contractNo);
+          if (vIdx !== -1) customerVault.splice(vIdx, 1);
+          if (document.getElementById("saDsEditId").value === id) resetSaSaleForm(false);
+          fb.innerHTML = `<div class="alert-inline alert-success">✅ Entry deleted.</div>`;
+          renderSaSalesView();
+        }
+      );
+    }
     function renderSaCrossView() {
       const list = crossSellRecords.filter(r => r.saleId === currentUser.id && r.date === TODAY_DATE);
       document.getElementById("saCsTableBody").innerHTML = list.length === 0
         ? `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:16px;">No cross-sell calls logged for ${formatShortDate(TODAY_DATE)}.</td></tr>`
-        : list.map(r => `<tr><td>${formatShortDate(r.date)}</td><td>${(r.time||"").slice(0,5)}</td><td style="font-weight:600;">${r.custName}</td><td>${r.oldContract}</td><td>${r.custPhone}</td><td>${r.status}</td><td style="text-align:center;"><button type="button" class="sa-action-link" onclick="editSaCross('${r.id}')">Edit</button></td></tr>`).join("");
+        : list.map(r => `<tr><td>${formatShortDate(r.date)}</td><td>${(r.time||"").slice(0,5)}</td><td style="font-weight:600;">${r.custName}</td><td>${r.oldContract}</td><td>${r.custPhone}</td><td>${r.status}</td><td style="text-align:center;"><div class="sa-action-btns"><button type="button" class="sa-action-link" onclick="editSaCross('${r.id}')">Edit</button><button type="button" class="sa-action-link sa-action-delete" onclick="deleteSaCross('${r.id}')">Delete</button></div></td></tr>`).join("");
     }
     async function submitSaCross() {
       const editId = document.getElementById("saCsEditId").value, custName = document.getElementById("saCsCustName").value.trim();
@@ -2232,6 +2317,11 @@
       if (editId) {
         const idx = crossSellRecords.findIndex(x => x.id === editId);
         if (idx !== -1) {
+          if (crossSellRecords[idx].date !== getLiveTodayDate()) {
+            fb.innerHTML = `<div class="alert-inline alert-danger">Edit is only allowed for records created today.</div>`;
+            resetSaCrossForm(false); renderSaCrossView();
+            return;
+          }
           crossSellRecords[idx] = { ...crossSellRecords[idx], custName, oldContract, custPhone, status, updatedAt: stamp };
           await saveCrossToCloud(crossSellRecords[idx]);
         }
@@ -2246,6 +2336,10 @@
     }
     function editSaCross(id) {
       const r = crossSellRecords.find(x => x.id === id); if (!r) return;
+      if (r.date !== getLiveTodayDate()) {
+        document.getElementById("saCsFeedback").innerHTML = `<div class="alert-inline alert-danger">Edit is only allowed for records created today.</div>`;
+        return;
+      }
       document.getElementById("saCsEditId").value = r.id;
       document.getElementById("saCsCustName").value = r.custName;
       document.getElementById("saCsOldContract").value = r.oldContract;
@@ -2259,6 +2353,34 @@
       document.getElementById("saCrossFormTitle").textContent = "DAILY CASH LOAN CROSS-SELL ENTRY";
       document.getElementById("saCsSubmitBtn").textContent = "Save Call Log";
       if (clearMsg) document.getElementById("saCsFeedback").innerHTML = "";
+    }
+    function deleteSaCross(id) {
+      const r = crossSellRecords.find(x => x.id === id); if (!r) return;
+      const fb = document.getElementById("saCsFeedback");
+      if (r.date !== getLiveTodayDate()) {
+        fb.innerHTML = `<div class="alert-inline alert-danger">Delete is only allowed for records created today.</div>`;
+        return;
+      }
+      requestDeleteConfirm(
+        `Delete cross-sell record for <strong>${r.custName}</strong> (${r.oldContract})?`,
+        async () => {
+          const targetIdx = crossSellRecords.findIndex(x => x.id === id);
+          if (targetIdx === -1) return;
+          if (crossSellRecords[targetIdx].date !== getLiveTodayDate()) {
+            fb.innerHTML = `<div class="alert-inline alert-danger">Delete is only allowed for records created today.</div>`;
+            return;
+          }
+          const ok = await deleteCrossFromCloud(id);
+          if (!ok) {
+            fb.innerHTML = `<div class="alert-inline alert-danger">Failed to delete record on cloud. Please try again.</div>`;
+            return;
+          }
+          crossSellRecords.splice(targetIdx, 1);
+          if (document.getElementById("saCsEditId").value === id) resetSaCrossForm(false);
+          fb.innerHTML = `<div class="alert-inline alert-success">✅ Record deleted.</div>`;
+          renderSaCrossView();
+        }
+      );
     }
     function renderSaPerfView() {
       document.getElementById("saPerfTitle").textContent = `PERSONAL PERFORMANCE - ${getMonthLabel(CURRENT_MONTH)}`;
