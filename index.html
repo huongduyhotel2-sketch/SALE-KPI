@@ -735,9 +735,17 @@
       .modal-body { padding: 14px; }
     }
     @media (min-width: 769px) {
-      .btn-install-pwa .pwa-label-short { display: none; }
-      .btn-install-pwa .pwa-label-full { display: inline; }
+      .btn-install-pwa .pwa-label-short,
+      .btn-refresh-topbar .pwa-label-short { display: none; }
+      .btn-install-pwa .pwa-label-full,
+      .btn-refresh-topbar .pwa-label-full { display: inline; }
     }
+    @media (max-width: 768px) {
+      .btn-refresh-topbar { padding: 5px 8px; font-size: 11px; flex-shrink: 0; }
+      .btn-refresh-topbar .pwa-label-full { display: none; }
+      .btn-refresh-topbar .pwa-label-short { display: inline; }
+    }
+    .btn-refresh-topbar.spinning { opacity: 0.7; pointer-events: none; }
   </style>
 </head>
 <body>
@@ -759,6 +767,10 @@
 
     <div class="topbar-actions">
       <span class="sync-pill" id="cloudSyncPill">⏳ Connecting...</span>
+      <button type="button" class="btn btn-ghost-light btn-sm btn-refresh-topbar" id="btnTopbarRefresh" onclick="manualRefreshFromCloud()" title="Refresh latest data from Cloud">
+        <span class="pwa-label-full">🔄 Refresh</span>
+        <span class="pwa-label-short">🔄</span>
+      </button>
       <button class="btn btn-ghost-light btn-sm btn-install-pwa" onclick="openModal('pwaModal')" title="Install App">
         <span class="pwa-label-full">📱 Install App</span>
         <span class="pwa-label-short">📱 App</span>
@@ -1575,7 +1587,34 @@
       amount: Number(r.amount || 0), products: r.products || {}
     });
 
-    async function loadAllFromCloud(showAlert = false) {
+    let isCloudSyncing = false;
+    let pendingCloudReload = false;
+    let lastCloudSyncAt = 0;
+    let realtimeChannel = null;
+    let realtimeDebounceTimer = null;
+    let isRealtimeConnected = false;
+
+    function getOkSyncLabel() {
+      return isRealtimeConnected ? "🟢 Realtime" : "🟢 Cloud Live";
+    }
+
+    function refreshActiveViewOnly() {
+      if (!currentUser) return;
+      renderDashboardNav();
+      if (activeDashTab === "sa_sales") renderSaSalesView();
+      else if (activeDashTab === "sa_cross") renderSaCrossView();
+      else if (activeDashTab === "sa_perf") renderSaPerfView();
+      else if (activeDashTab === "sa_lookup") renderSaLookupView();
+      else if (activeDashTab === "tl_perf") renderTlPerfView();
+      else if (activeDashTab === "tl_cross") renderTlCrossView();
+      else if (activeDashTab === "tl_lookup") renderTlLookupView();
+      else if (activeDashTab === "sup_perf") renderSupPerfView();
+      else if (activeDashTab === "users") renderUsersTable();
+      else if (activeDashTab === "org") renderCatalogManager();
+      else if (activeDashTab === "backup") renderBackupView();
+    }
+
+    async function loadAllFromCloud(showAlert = false, silent = false) {
       if (!sb) {
         setSyncPill("err", "⚠️ Missing Keys");
         const b = document.getElementById("cloudConfigBanner");
@@ -1585,7 +1624,14 @@
         }
         return;
       }
-      setSyncPill("", "⏳ Syncing...");
+      if (isCloudSyncing) {
+        pendingCloudReload = true;
+        return;
+      }
+      isCloudSyncing = true;
+      const refreshBtn = document.getElementById("btnTopbarRefresh");
+      if (refreshBtn && !silent) refreshBtn.classList.add("spinning");
+      if (!silent) setSyncPill("", "⏳ Syncing...");
       try {
         const [cfgRes, uRes, dsRes, drRes, m1Res, m2Res, vRes, csRes] = await Promise.all([
           sb.from("app_config").select("*"),
@@ -1614,6 +1660,7 @@
         customerVault = (vRes.data || []).map(dbToVault);
         crossSellRecords = (csRes.data || []).map(dbToCross);
 
+        lastCloudSyncAt = Date.now();
         pruneOldMonthlyData(MONTH_RETENTION_LIMIT);
         populateChannelsSelect("regChannel");
         populateRegTeams();
@@ -1621,16 +1668,80 @@
         if (currentUser) {
           const fresh = users.find(u => u.id === currentUser.id);
           if (fresh) currentUser = fresh;
-          if (activeDashTab === "backup") renderBackupView();
-          else switchDashTab(activeDashTab);
+          refreshActiveViewOnly();
         }
-        setSyncPill("ok", "🟢 Cloud Live");
+        setSyncPill("ok", getOkSyncLabel());
         if (showAlert) alert("Reloaded latest data from Supabase successfully.");
       } catch (err) {
         console.error("Supabase load error:", err);
         setSyncPill("err", "🔴 Sync Error");
         if (showAlert) alert("Cloud sync error: " + (err.message || err));
+      } finally {
+        isCloudSyncing = false;
+        if (refreshBtn) refreshBtn.classList.remove("spinning");
+        if (pendingCloudReload) {
+          pendingCloudReload = false;
+          setTimeout(() => loadAllFromCloud(false, true), 250);
+        }
       }
+    }
+
+    function silentRefreshFromCloud(minGapMs = 1500) {
+      if (!sb) return;
+      if (Date.now() - lastCloudSyncAt < minGapMs) return;
+      loadAllFromCloud(false, true);
+    }
+
+    async function manualRefreshFromCloud() {
+      if (!sb) return;
+      await loadAllFromCloud(false, false);
+      const t = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      if (document.getElementById("cloudSyncPill")?.classList.contains("ok")) {
+        setSyncPill("ok", `🟢 ${t}`);
+        setTimeout(() => {
+          if (document.getElementById("cloudSyncPill")?.classList.contains("ok")) {
+            setSyncPill("ok", getOkSyncLabel());
+          }
+        }, 2500);
+      }
+    }
+
+    function scheduleRealtimeSync() {
+      if (realtimeDebounceTimer) clearTimeout(realtimeDebounceTimer);
+      realtimeDebounceTimer = setTimeout(() => {
+        silentRefreshFromCloud(300);
+      }, 500);
+    }
+
+    function initSupabaseRealtime() {
+      if (!sb || typeof sb.channel !== "function") return;
+      if (realtimeChannel) {
+        try { sb.removeChannel(realtimeChannel); } catch (e) {}
+        realtimeChannel = null;
+      }
+      const tables = [
+        "daily_sales_details",
+        "cross_sell_records",
+        "customer_vault",
+        "users",
+        "app_config"
+      ];
+      let ch = sb.channel("kpi-live-sync");
+      tables.forEach(tbl => {
+        ch = ch.on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: tbl },
+          () => scheduleRealtimeSync()
+        );
+      });
+      realtimeChannel = ch.subscribe(status => {
+        if (status === "SUBSCRIBED") {
+          isRealtimeConnected = true;
+          if (!isCloudSyncing) setSyncPill("ok", getOkSyncLabel());
+        } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+          isRealtimeConnected = false;
+        }
+      });
     }
 
     async function saveConfigToCloud() {
@@ -2119,6 +2230,7 @@
         renderUsersTable();
       } else if (tab === "org") { document.getElementById("viewOrg").classList.remove("hidden"); renderCatalogManager(); }
       else if (tab === "backup") { document.getElementById("viewAdminBackup").classList.remove("hidden"); renderBackupView(); }
+      if (currentUser) silentRefreshFromCloud(2500);
     }
 
     // ==================== SHARED DAILY + 6M MATRIX (DYNAMIC PRODUCTS) ====================
@@ -3386,6 +3498,7 @@
       const shield = document.getElementById("privacyShield");
       if (shouldProtectScreen() && document.hidden) { document.body.classList.add("screen-blurred"); shield.classList.add("show"); }
       else { document.body.classList.remove("screen-blurred"); shield.classList.remove("show"); }
+      if (!document.hidden && sb) silentRefreshFromCloud(2000);
     });
     window.addEventListener("resize", applyMobileProtection);
 
@@ -3400,6 +3513,7 @@
       onRegRoleChange();
       updateNotifications();
       loadAllFromCloud(false);
+      initSupabaseRealtime();
     });
   </script>
 </body>
