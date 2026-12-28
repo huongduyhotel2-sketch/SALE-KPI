@@ -573,6 +573,7 @@
       overflow: hidden; display: none; opacity: 0.13;
     }
     body.mobile-protected #antiCaptureWatermark { display: block; }
+    body.no-watermark #antiCaptureWatermark { display: none !important; }
     .wm-grid {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px 16px;
       transform: rotate(-24deg) scale(1.25); width: 140%; margin-left: -20%; margin-top: -10%;
@@ -3236,7 +3237,7 @@
     function shouldProtectScreen() { return !!(currentUser && currentUser.role !== "Admin" && isMobileDevice()); }
     function renderWatermark() {
       const wm = document.getElementById("antiCaptureWatermark");
-      if (!wm || !shouldProtectScreen()) { if (wm) wm.innerHTML = ""; return; }
+      if (!wm || !shouldProtectScreen() || (currentUser && currentUser.role === "SA")) { if (wm) wm.innerHTML = ""; return; }
       const now = new Date();
       const stamp = `${now.toLocaleDateString("en-GB")} ${now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
       const label = `${currentUser.idCode} • ${currentUser.name} • ${currentUser.phone}<br/>${stamp}`;
@@ -3244,7 +3245,9 @@
     }
     function applyMobileProtection() {
       const protect = shouldProtectScreen();
+      const hideWm = !!(currentUser && currentUser.role === "SA");
       document.body.classList.toggle("mobile-protected", protect);
+      document.body.classList.toggle("no-watermark", hideWm);
       if (!protect) { document.body.classList.remove("screen-blurred"); document.getElementById("privacyShield").classList.remove("show"); }
       renderWatermark();
     }
