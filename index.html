@@ -859,9 +859,8 @@
             <input type="password" id="loginPass" placeholder="Enter password..." oninput="onLoginPassInput()" onkeydown="if(event.key==='Enter') handleLogin()" />
           </div>
           <div id="loginFeedback"></div>
-          <button class="btn btn-primary" style="width:100%;padding:10px;" onclick="handleLogin()">Sign In</button>
 
-          <div id="visitRoleBox" class="visit-role-box hidden">
+          <div id="visitRoleBox" class="visit-role-box hidden" style="margin-top:0;margin-bottom:14px;">
             <div class="visit-role-title">👁️ Visit with Role</div>
             <div class="form-group" style="margin-bottom:10px;">
               <label for="visitRoleSelect">1. Select Role</label>
@@ -871,12 +870,13 @@
                 <option value="TL">Team (View Only)</option>
               </select>
             </div>
-            <div class="form-group hidden" id="visitTargetGroup" style="margin-bottom:10px;">
+            <div class="form-group hidden" id="visitTargetGroup" style="margin-bottom:0;">
               <label for="visitTargetSelect">2. Select Target</label>
               <select id="visitTargetSelect"></select>
             </div>
-            <button type="button" class="btn btn-sm" style="width:100%;background:#6d28d9;color:#fff;padding:9px;" onclick="handleVisitEnter()">Enter Selected Role →</button>
           </div>
+
+          <button type="button" id="btnSignIn" class="btn btn-primary" style="width:100%;padding:10px;" onclick="handleLogin()">Sign In</button>
         </div>
 
         <div class="card-body hidden" id="paneRegister">
@@ -2106,6 +2106,8 @@
         if (wasHidden) onVisitRoleChange();
       } else {
         box.classList.add("hidden");
+        const signBtn = document.getElementById("btnSignIn");
+        if (signBtn) signBtn.textContent = "Sign In";
       }
     }
 
@@ -2116,12 +2118,15 @@
       if (!roleSel || !targetGroup || !targetSel) return;
       const role = roleSel.value;
 
+      const signBtn = document.getElementById("btnSignIn");
       if (role === "Admin") {
         targetGroup.classList.add("hidden");
         targetSel.innerHTML = "";
+        if (signBtn) signBtn.textContent = "Sign In";
         return;
       }
 
+      if (signBtn) signBtn.textContent = "Sign In (Visit Mode) →";
       targetGroup.classList.remove("hidden");
       if (role === "Sup") {
         const sortedChannels = orgData.channels
