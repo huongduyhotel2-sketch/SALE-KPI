@@ -186,6 +186,23 @@
     .notif-item { padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: var(--fs-sm); }
     .notif-item:last-child { border-bottom: none; }
 
+    /* Visit Mode Banner & Login Role Selector */
+    .visit-banner {
+      background: linear-gradient(90deg, #7c3aed 0%, #4f46e5 100%);
+      color: #fff; padding: 10px 20px; display: none;
+      align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; font-size: var(--fs-base); font-weight: 600;
+    }
+    .visit-banner.show { display: flex; }
+    .visit-role-box {
+      margin-top: 14px; padding: 12px 14px; border-radius: 10px;
+      background: #f5f3ff; border: 1.5px solid #c4b5fd;
+    }
+    .visit-role-title {
+      font-size: 12.5px; font-weight: 800; color: #5b21b6;
+      margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+    }
+
     /* Top Urgent Alert Banner */
     .urgent-banner {
       background: linear-gradient(90deg, #dc2626 0%, #ea580c 100%);
@@ -809,6 +826,11 @@
     </div>
   </header>
 
+  <div class="visit-banner" id="visitModeBanner">
+    <div id="visitModeBannerText">👁️ <strong>VISIT MODE (Read-Only)</strong></div>
+    <button type="button" class="btn btn-sm" style="background:#fff;color:#5b21b6;" onclick="exitVisitMode()">Exit Visit Mode</button>
+  </div>
+
   <div class="urgent-banner" id="urgentBanner">
     <div id="urgentBannerText">⚠️ New account registration requests are awaiting approval.</div>
     <button class="btn btn-sm" style="background:#fff;color:#dc2626;" onclick="handleBannerAction()">Review &amp; Approve →</button>
@@ -834,10 +856,27 @@
           <div id="phoneStatusPreview" class="hidden"></div>
           <div class="form-group">
             <label>Password</label>
-            <input type="password" id="loginPass" placeholder="Enter password..." onkeydown="if(event.key==='Enter') handleLogin()" />
+            <input type="password" id="loginPass" placeholder="Enter password..." oninput="onLoginPassInput()" onkeydown="if(event.key==='Enter') handleLogin()" />
           </div>
           <div id="loginFeedback"></div>
           <button class="btn btn-primary" style="width:100%;padding:10px;" onclick="handleLogin()">Sign In</button>
+
+          <div id="visitRoleBox" class="visit-role-box hidden">
+            <div class="visit-role-title">👁️ Visit with Role</div>
+            <div class="form-group" style="margin-bottom:10px;">
+              <label for="visitRoleSelect">1. Select Role</label>
+              <select id="visitRoleSelect" onchange="onVisitRoleChange()">
+                <option value="Admin">Admin (Full Access)</option>
+                <option value="Sup">Channel (View Only)</option>
+                <option value="TL">Team (View Only)</option>
+              </select>
+            </div>
+            <div class="form-group hidden" id="visitTargetGroup" style="margin-bottom:10px;">
+              <label for="visitTargetSelect">2. Select Target</label>
+              <select id="visitTargetSelect"></select>
+            </div>
+            <button type="button" class="btn btn-sm" style="width:100%;background:#6d28d9;color:#fff;padding:9px;" onclick="handleVisitEnter()">Enter Selected Role →</button>
+          </div>
         </div>
 
         <div class="card-body hidden" id="paneRegister">
@@ -1497,6 +1536,8 @@
     let supSelectedTeam = "ALL";
     let pendingRestorePayload = null;
     let pendingDeleteAction = null;
+    let isVisitMode = false;
+    let visitAdminUser = null;
 
     // ==================== SUPABASE MAPPERS & SYNC HELPERS ====================
     const dbToUser = r => ({
@@ -1669,10 +1710,13 @@
         populateRegTeams();
         updateNotifications();
         if (currentUser) {
-          const fresh = users.find(u => u.id === currentUser.id);
-          if (fresh) currentUser = fresh;
+          if (!isVisitMode) {
+            const fresh = users.find(u => u.id === currentUser.id);
+            if (fresh) currentUser = fresh;
+          }
           refreshActiveViewOnly();
         }
+        checkAdminVisitUnlock();
         setSyncPill("ok", getOkSyncLabel());
         if (showAlert) alert("Reloaded latest data from Supabase successfully.");
       } catch (err) {
@@ -1938,6 +1982,18 @@
 
     // ==================== NOTIFICATIONS ====================
     function updateNotifications() {
+      const bellContainer = document.getElementById("bellContainer");
+      const banner = document.getElementById("urgentBanner");
+      const bannerText = document.getElementById("urgentBannerText");
+      if (isVisitMode) {
+        if (bellContainer) bellContainer.classList.add("hidden");
+        if (banner) banner.classList.remove("show");
+        document.getElementById("bellCount").textContent = "0";
+        document.getElementById("notifHeadCount").textContent = "0 pending";
+        document.getElementById("notifList").innerHTML = `<div class="notif-item" style="color:var(--text-muted);text-align:center;">Disabled in Visit Mode (Read-Only).</div>`;
+        return;
+      }
+      if (bellContainer) bellContainer.classList.remove("hidden");
       const list = getPendingApprovalsFor(currentUser);
       const count = list.length;
       document.getElementById("bellCount").textContent = count;
@@ -1962,8 +2018,6 @@
             </div>`;
         }).join("");
       }
-      const banner = document.getElementById("urgentBanner");
-      const bannerText = document.getElementById("urgentBannerText");
       if (count > 0 && currentUser) {
         banner.classList.add("show");
         bannerText.innerHTML = `⚠️ <strong>Action Required:</strong> You have <strong>${count} subordinate account(s)</strong> waiting for your approval.`;
@@ -1971,7 +2025,15 @@
     }
 
     function toggleNotif() { document.getElementById("userMenuDropdown").classList.remove("open"); document.getElementById("notifDropdown").classList.toggle("open"); }
-    function toggleUserMenu() { document.getElementById("notifDropdown").classList.remove("open"); document.getElementById("userMenuDropdown").classList.toggle("open"); }
+    function toggleUserMenu() {
+      document.getElementById("notifDropdown").classList.remove("open");
+      const dd = document.getElementById("userMenuDropdown");
+      if (dd) {
+        const items = dd.querySelectorAll(".user-menu-item");
+        if (items[0]) items[0].classList.toggle("hidden", isVisitMode);
+      }
+      dd.classList.toggle("open");
+    }
     function handleBannerAction() {
       if (!currentUser) toggleNotif();
       else { switchDashTab("users"); document.getElementById("userStatusFilter").value = "PENDING"; renderUsersTable(); }
@@ -1999,9 +2061,10 @@
       const previewBox = document.getElementById("phoneStatusPreview");
       if (!val) { sugBox.classList.add("hidden"); previewBox.classList.add("hidden"); return; }
       const exactMatch = users.find(x => x.phone === val);
-      if (exactMatch) { sugBox.classList.add("hidden"); checkPhoneMatched(); return; }
+      if (exactMatch) { sugBox.classList.add("hidden"); checkPhoneMatched(); checkAdminVisitUnlock(); return; }
       previewBox.classList.add("hidden");
       sugBox.classList.add("hidden");
+      checkAdminVisitUnlock();
       if (val.length >= 10) {
         previewBox.classList.remove("hidden");
         previewBox.innerHTML = `<div class="alert-inline alert-warning">Phone number <strong>${val}</strong> is not registered in the system.</div>`;
@@ -2022,6 +2085,161 @@
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><strong>${formatNameAndRole(u)}</strong>${getStatusBadge(u.status)}</div>${extraAction}</div>`;
     }
 
+    function getVerifiedActiveAdmin() {
+      const phone = (document.getElementById("loginPhone")?.value || "").trim();
+      const pass = document.getElementById("loginPass")?.value || "";
+      if (!phone || !pass) return null;
+      return users.find(u => u.phone === phone && u.pass === pass && u.role === "Admin" && u.status === "Active") || null;
+    }
+
+    function onLoginPassInput() {
+      checkAdminVisitUnlock();
+    }
+
+    function checkAdminVisitUnlock() {
+      const box = document.getElementById("visitRoleBox");
+      if (!box) return;
+      const admin = getVerifiedActiveAdmin();
+      if (admin) {
+        const wasHidden = box.classList.contains("hidden");
+        box.classList.remove("hidden");
+        if (wasHidden) onVisitRoleChange();
+      } else {
+        box.classList.add("hidden");
+      }
+    }
+
+    function onVisitRoleChange() {
+      const roleSel = document.getElementById("visitRoleSelect");
+      const targetGroup = document.getElementById("visitTargetGroup");
+      const targetSel = document.getElementById("visitTargetSelect");
+      if (!roleSel || !targetGroup || !targetSel) return;
+      const role = roleSel.value;
+
+      if (role === "Admin") {
+        targetGroup.classList.add("hidden");
+        targetSel.innerHTML = "";
+        return;
+      }
+
+      targetGroup.classList.remove("hidden");
+      if (role === "Sup") {
+        const sortedChannels = orgData.channels
+          .map(c => c.name)
+          .sort((a, b) => a.localeCompare(b, "vi", { sensitivity: "base" }));
+        targetSel.innerHTML = sortedChannels.length > 0
+          ? sortedChannels.map(chName => `<option value="${chName}">${chName}</option>`).join("")
+          : `<option value="">(No channels available)</option>`;
+      } else if (role === "TL") {
+        const teamEntries = [];
+        orgData.channels.forEach(c => {
+          (c.teams || []).forEach(t => {
+            teamEntries.push({ team: t, channel: c.name });
+          });
+        });
+        teamEntries.sort((a, b) => {
+          const cmpTeam = a.team.localeCompare(b.team, "vi", { sensitivity: "base" });
+          if (cmpTeam !== 0) return cmpTeam;
+          return a.channel.localeCompare(b.channel, "vi", { sensitivity: "base" });
+        });
+        targetSel.innerHTML = teamEntries.length > 0
+          ? teamEntries.map(item => `<option value="${encodeURIComponent(JSON.stringify(item))}">${item.team} — (${item.channel})</option>`).join("")
+          : `<option value="">(No teams available)</option>`;
+      }
+    }
+
+    function handleVisitEnter() {
+      const admin = getVerifiedActiveAdmin();
+      const fb = document.getElementById("loginFeedback");
+      if (!admin) {
+        fb.innerHTML = `<div class="alert-inline alert-danger">Please enter valid Active Admin phone number and password.</div>`;
+        checkAdminVisitUnlock();
+        return;
+      }
+      const selectedRole = document.getElementById("visitRoleSelect").value;
+      fb.innerHTML = "";
+
+      if (selectedRole === "Admin") {
+        isVisitMode = false;
+        visitAdminUser = null;
+        currentUser = admin;
+        document.getElementById("notifDropdown").classList.remove("open");
+        if (admin.mustChangePass) openModal("forcePassModal"); else enterDashboard();
+        return;
+      }
+
+      const rawVal = document.getElementById("visitTargetSelect").value;
+      if (!rawVal) {
+        fb.innerHTML = `<div class="alert-inline alert-warning">Please select a target to visit.</div>`;
+        return;
+      }
+
+      visitAdminUser = admin;
+      isVisitMode = true;
+      const safeTag = String(Date.now()).slice(-6);
+
+      if (selectedRole === "Sup") {
+        const channelName = rawVal;
+        currentUser = {
+          id: `visit_sup_${safeTag}`,
+          role: "Sup",
+          level: 2,
+          name: `Visit: ${channelName}`,
+          idCode: "VISIT-SUP",
+          phone: "",
+          email: "",
+          channel: channelName,
+          team: "",
+          pass: "",
+          status: "Active",
+          approvalType: "NONE",
+          mustChangePass: false,
+          isVisitVirtual: true
+        };
+      } else if (selectedRole === "TL") {
+        let parsed = null;
+        try { parsed = JSON.parse(decodeURIComponent(rawVal)); } catch (e) {}
+        if (!parsed || !parsed.team || !parsed.channel) {
+          fb.innerHTML = `<div class="alert-inline alert-danger">Invalid team selection.</div>`;
+          isVisitMode = false;
+          visitAdminUser = null;
+          return;
+        }
+        currentUser = {
+          id: `visit_tl_${safeTag}`,
+          role: "TL",
+          level: 3,
+          name: `Visit: ${parsed.team}`,
+          idCode: "VISIT-TL",
+          phone: "",
+          email: "",
+          channel: parsed.channel,
+          team: parsed.team,
+          pass: "",
+          status: "Active",
+          approvalType: "NONE",
+          mustChangePass: false,
+          isVisitVirtual: true
+        };
+      }
+
+      document.getElementById("notifDropdown").classList.remove("open");
+      enterDashboard();
+    }
+
+    function exitVisitMode() {
+      isVisitMode = false;
+      visitAdminUser = null;
+      logout();
+      checkAdminVisitUnlock();
+    }
+
+    function blockIfVisitMode(actionLabel = "this action") {
+      if (!isVisitMode) return false;
+      alert(`VISIT MODE (Read-Only): ${actionLabel} is disabled.`);
+      return true;
+    }
+
     async function handleLogin() {
       const phone = document.getElementById("loginPhone").value.trim();
       const pass = document.getElementById("loginPass").value;
@@ -2031,12 +2249,22 @@
       if (!u) { fb.innerHTML = `<div class="alert-inline alert-danger">Phone number is not registered.</div>`; return; }
       if (u.pass !== pass) { fb.innerHTML = `<div class="alert-inline alert-danger">Incorrect password.</div>`; return; }
       if (u.status !== "Active") { fb.innerHTML = `<div class="alert-inline alert-warning">Account status is currently <strong>${u.status}</strong>.</div>`; return; }
+      if (u.role === "Admin") {
+        const box = document.getElementById("visitRoleBox");
+        if (box && !box.classList.contains("hidden") && document.getElementById("visitRoleSelect").value !== "Admin") {
+          handleVisitEnter();
+          return;
+        }
+      }
+      isVisitMode = false;
+      visitAdminUser = null;
       currentUser = u; fb.innerHTML = "";
       document.getElementById("notifDropdown").classList.remove("open");
       if (u.mustChangePass) openModal("forcePassModal"); else enterDashboard();
     }
 
     async function confirmFirstPassChange() {
+      if (blockIfVisitMode("Changing password")) return;
       const p1 = document.getElementById("firstNewPass").value, p2 = document.getElementById("firstConfirmPass").value;
       const fb = document.getElementById("firstPassFeedback");
       if (!p1 || p1.length < 6) { fb.innerHTML = `<div class="alert-inline alert-danger">Password must be at least 6 characters.</div>`; return; }
@@ -2046,12 +2274,14 @@
       closeModal("forcePassModal"); enterDashboard();
     }
     function openChangePassModal() {
+      if (blockIfVisitMode("Changing password")) return;
       document.getElementById("userMenuDropdown").classList.remove("open");
       ["oldPassInput","newPassInput","confirmNewPassInput"].forEach(id => document.getElementById(id).value = "");
       document.getElementById("changePassFeedback").innerHTML = "";
       openModal("changePassModal");
     }
     async function confirmVoluntaryPassChange() {
+      if (blockIfVisitMode("Changing password")) return;
       const oldP = document.getElementById("oldPassInput").value, newP = document.getElementById("newPassInput").value, confP = document.getElementById("confirmNewPassInput").value;
       const fb = document.getElementById("changePassFeedback");
       if (oldP !== currentUser.pass) { fb.innerHTML = `<div class="alert-inline alert-danger">Current password is incorrect.</div>`; return; }
@@ -2063,6 +2293,10 @@
       setTimeout(() => closeModal("changePassModal"), 800);
     }
     function logout() {
+      isVisitMode = false;
+      visitAdminUser = null;
+      const vb = document.getElementById("visitModeBanner");
+      if (vb) vb.classList.remove("show");
       currentUser = null; applyMobileProtection();
       document.getElementById("authSection").classList.remove("hidden");
       document.getElementById("appSection").classList.add("hidden");
@@ -2152,7 +2386,20 @@
       document.getElementById("authSection").classList.add("hidden");
       document.getElementById("appSection").classList.remove("hidden");
       document.getElementById("userHeaderInfo").classList.remove("hidden");
-      document.getElementById("headerUserLabel").textContent = currentUser.name;
+      document.getElementById("headerUserLabel").textContent = isVisitMode ? `${currentUser.name} (View)` : currentUser.name;
+      const vb = document.getElementById("visitModeBanner");
+      const vbt = document.getElementById("visitModeBannerText");
+      if (vb && vbt) {
+        if (isVisitMode) {
+          const scopeLabel = currentUser.role === "Sup"
+            ? `Channel: ${currentUser.channel}`
+            : `Team: ${currentUser.team} (${currentUser.channel})`;
+          vbt.innerHTML = `👁️ <strong>VISIT MODE (Read-Only)</strong> — ${scopeLabel} • All write/edit/delete/approve actions are locked.`;
+          vb.classList.add("show");
+        } else {
+          vb.classList.remove("show");
+        }
+      }
       applyMobileProtection(); updateNotifications();
       if (currentUser.role === "SA") activeDashTab = "sa_sales";
       else if (currentUser.role === "TL") activeDashTab = "tl_perf";
@@ -2198,7 +2445,11 @@
           <button class="nav-pill ${activeDashTab === 'backup' ? 'active' : ''}" onclick="switchDashTab('backup')">6. Backup &amp; Restore</button>
         `;
       }
-      html += `<button class="nav-pill nav-pill-right" onclick="openChangePassModal()">🔑 Change Password</button>`;
+      if (!isVisitMode) {
+        html += `<button class="nav-pill nav-pill-right" onclick="openChangePassModal()">🔑 Change Password</button>`;
+      } else {
+        html += `<button class="nav-pill nav-pill-right" style="color:#5b21b6;border-color:#c4b5fd;background:#f5f3ff;" onclick="exitVisitMode()">← Exit Visit Mode</button>`;
+      }
       document.getElementById("dashboardNav").innerHTML = html;
       const activeBtn = document.querySelector("#dashboardNav .nav-pill.active");
       if (activeBtn && window.innerWidth <= 768) {
@@ -2340,6 +2591,7 @@
         : list.map(r => `<tr><td>${formatShortDate(r.date)}</td><td>${(r.time||"").slice(0,5)}</td><td>${r.product}</td><td style="font-weight:600;">${r.custName}</td><td>${r.contractNo}</td><td>${r.custPhone}</td><td class="num">${formatVol(r.amount, "0.0")}</td><td>${r.relType||""}</td><td>${r.relName||""}</td><td>${r.relPhone||""}</td><td style="text-align:center;"><div class="sa-action-btns"><button type="button" class="sa-action-link" onclick="editSaSale('${r.id}')">Edit</button><button type="button" class="sa-action-link sa-action-delete" onclick="deleteSaSale('${r.id}')">Delete</button></div></td></tr>`).join("");
     }
     async function submitSaSale() {
+      if (blockIfVisitMode("Saving sales entry")) return;
       const editId = document.getElementById("saDsEditId").value, custName = document.getElementById("saDsCustName").value.trim();
       const product = document.getElementById("saDsProduct").value, contractNo = document.getElementById("saDsContractNo").value.trim();
       const custPhone = document.getElementById("saDsCustPhone").value.trim(), amount = parseFloat(document.getElementById("saDsAmount").value);
@@ -2370,6 +2622,7 @@
       resetSaSaleForm(false); renderSaSalesView();
     }
     function editSaSale(id) {
+      if (blockIfVisitMode("Editing sales entry")) return;
       const r = dailySalesDetails.find(x => x.id === id); if (!r) return;
       if (r.date !== getLiveTodayDate()) {
         document.getElementById("saDsFeedback").innerHTML = `<div class="alert-inline alert-danger">Edit is only allowed for entries created today.</div>`;
@@ -2387,6 +2640,7 @@
       if (clearMsg) document.getElementById("saDsFeedback").innerHTML = "";
     }
     function deleteSaSale(id) {
+      if (blockIfVisitMode("Deleting sales entry")) return;
       const r = dailySalesDetails.find(x => x.id === id); if (!r) return;
       const fb = document.getElementById("saDsFeedback");
       if (r.date !== getLiveTodayDate()) {
@@ -2424,6 +2678,7 @@
         : list.map(r => `<tr><td>${formatShortDate(r.date)}</td><td>${(r.time||"").slice(0,5)}</td><td style="font-weight:600;">${r.custName}</td><td>${r.oldContract}</td><td>${r.custPhone}</td><td>${r.status}</td><td style="text-align:center;"><div class="sa-action-btns"><button type="button" class="sa-action-link" onclick="editSaCross('${r.id}')">Edit</button><button type="button" class="sa-action-link sa-action-delete" onclick="deleteSaCross('${r.id}')">Delete</button></div></td></tr>`).join("");
     }
     async function submitSaCross() {
+      if (blockIfVisitMode("Saving cross-sell call log")) return;
       const editId = document.getElementById("saCsEditId").value, custName = document.getElementById("saCsCustName").value.trim();
       const oldContract = document.getElementById("saCsOldContract").value.trim(), custPhone = document.getElementById("saCsCustPhone").value.trim();
       const status = document.getElementById("saCsStatus").value, fb = document.getElementById("saCsFeedback");
@@ -2450,6 +2705,7 @@
       resetSaCrossForm(false); renderSaCrossView();
     }
     function editSaCross(id) {
+      if (blockIfVisitMode("Editing cross-sell call log")) return;
       const r = crossSellRecords.find(x => x.id === id); if (!r) return;
       if (r.date !== getLiveTodayDate()) {
         document.getElementById("saCsFeedback").innerHTML = `<div class="alert-inline alert-danger">Edit is only allowed for records created today.</div>`;
@@ -2470,6 +2726,7 @@
       if (clearMsg) document.getElementById("saCsFeedback").innerHTML = "";
     }
     function deleteSaCross(id) {
+      if (blockIfVisitMode("Deleting cross-sell call log")) return;
       const r = crossSellRecords.find(x => x.id === id); if (!r) return;
       const fb = document.getElementById("saCsFeedback");
       if (r.date !== getLiveTodayDate()) {
@@ -3320,9 +3577,15 @@
             (currentUser.role === "Sup" && (u.role === "TL" || u.role === "SA") && u.channel === currentUser.channel) ||
             (currentUser.role === "TL" && u.role === "SA" && u.channel === currentUser.channel && u.team === currentUser.team);
           let actions = "";
-          if (u.status.startsWith("Pend ") && canApprove) actions += `<button class="btn btn-success btn-xs" onclick="openApproveModal('${u.id}','${u.approvalType||"NEW_CODE"}')">Approve</button><button class="btn btn-danger btn-xs" onclick="openRejectModal('${u.id}')">Reject</button>`;
-          else if (u.status === "Active" && canToggle) actions += `<button class="btn btn-outline btn-xs" onclick="toggleDeactive('${u.id}')">Deactivate</button>`;
-          else if (u.status === "Deactive" && canToggle) actions += `<button class="btn btn-primary btn-xs" onclick="toggleDeactive('${u.id}')">Activate</button>`;
+          if (isVisitMode) {
+            actions = `<span class="badge badge-waiting">View Only</span>`;
+          } else if (u.status.startsWith("Pend ") && canApprove) {
+            actions += `<button class="btn btn-success btn-xs" onclick="openApproveModal('${u.id}','${u.approvalType||"NEW_CODE"}')">Approve</button><button class="btn btn-danger btn-xs" onclick="openRejectModal('${u.id}')">Reject</button>`;
+          } else if (u.status === "Active" && canToggle) {
+            actions += `<button class="btn btn-outline btn-xs" onclick="toggleDeactive('${u.id}')">Deactivate</button>`;
+          } else if (u.status === "Deactive" && canToggle) {
+            actions += `<button class="btn btn-primary btn-xs" onclick="toggleDeactive('${u.id}')">Activate</button>`;
+          }
           return `<tr><td style="font-weight:700;">${u.name}</td><td style="font-weight:700;color:#1e40af;">${u.idCode}</td><td>${u.phone}</td><td>${u.email}</td><td>${u.channel}</td><td>${u.team||"—"}</td><td>${getStatusBadge(u.status)}</td><td><div class="action-stack">${actions||"—"}</div></td></tr>`;
         }).join("");
     }
@@ -3337,6 +3600,7 @@
       a.href = url; a.download = `Users_List_${TODAY_DATE}.csv`; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
     }
     function openApproveModal(userId, mode) {
+      if (blockIfVisitMode("Approving user")) return;
       const u = users.find(x => x.id === userId); if (!u) return;
       approveTargetId = userId; approveTargetMode = mode || "NEW_CODE";
       document.getElementById("approveModalTitle").textContent = mode === "UPDATE_INFO" ? "Approve Info Update" : "Approve New Account";
@@ -3349,6 +3613,7 @@
       openModal("approveInfoModal");
     }
     async function confirmApproveWithInfo() {
+      if (blockIfVisitMode("Approving user")) return;
       const u = users.find(x => x.id === approveTargetId); if (!u) return;
       u.name = document.getElementById("appEditName").value.trim() || u.name;
       u.idCode = document.getElementById("appEditIdCode").value.trim() || u.idCode;
@@ -3384,14 +3649,17 @@
       await saveUserToCloud(u);
       closeModal("approveInfoModal"); updateNotifications(); if (currentUser) { renderDashboardNav(); renderUsersTable(); }
     }
-    function openRejectModal(userId) { rejectTargetId = userId; document.getElementById("rejectReasonInput").value = ""; openModal("rejectModal"); }
+    function openRejectModal(userId) {
+      if (blockIfVisitMode("Rejecting user")) return; rejectTargetId = userId; document.getElementById("rejectReasonInput").value = ""; openModal("rejectModal"); }
     async function confirmReject() {
+      if (blockIfVisitMode("Rejecting user")) return;
       const u = users.find(x => x.id === rejectTargetId); if (!u) return;
       u.status = "Rejected"; u.rejectReason = document.getElementById("rejectReasonInput").value.trim() || "Provided information is invalid.";
       await saveUserToCloud(u);
       closeModal("rejectModal"); updateNotifications(); if (currentUser) { renderDashboardNav(); renderUsersTable(); }
     }
     async function toggleDeactive(userId) {
+      if (blockIfVisitMode("Activating/deactivating user")) return;
       const u = users.find(x => x.id === userId); if (!u) return;
       const next = u.status === "Active" ? "Deactive" : "Active";
       if (!confirm(`Change status of ${u.name} (${u.idCode}) to ${next}?`)) return;
@@ -3401,6 +3669,7 @@
     }
     function onAdmRoleChange() { document.getElementById("admTeamGroup").classList.toggle("hidden", document.getElementById("admRole").value === "Sup"); }
     async function confirmAdminCreate() {
+      if (blockIfVisitMode("Creating user")) return;
       const role = document.getElementById("admRole").value, idCode = document.getElementById("admIdCode").value.trim(), name = document.getElementById("admName").value.trim();
       const phone = document.getElementById("admPhone").value.trim(), email = document.getElementById("admEmail").value.trim(), channel = document.getElementById("admChannel").value;
       const team = role === "Sup" ? "" : document.getElementById("admTeam").value;
@@ -3467,6 +3736,10 @@
 
     // ==================== MODALS & ANTI-CAPTURE ====================
     function openModal(id) {
+      if (isVisitMode && ["adminCreateModal","approveInfoModal","rejectModal","addCatalogModal","forcePassModal","changePassModal","deleteConfirmModal"].includes(id)) {
+        blockIfVisitMode("This action");
+        return;
+      }
       if (id === "adminCreateModal") { populateChannelsSelect("admChannel"); populateAdmTeams(); onAdmRoleChange(); }
       document.getElementById(id).classList.add("open");
     }
