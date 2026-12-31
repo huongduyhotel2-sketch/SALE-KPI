@@ -352,7 +352,12 @@
     }
     .sa-grid-form-table { display: grid; grid-template-columns: 350px 1fr; gap: 14px; align-items: start; }
     .sa-grid-form-table > div, .sa-perf-layout > div, .catalog-layout > div { min-width: 0; max-width: 100%; }
-    @media (max-width: 1024px) { .sa-grid-form-table { grid-template-columns: 1fr; } }
+    #saCrossTopGrid.is-new-mode { grid-template-columns: minmax(0, 420px); }
+    #saCsExistingPanel .table-wrap { max-height: 235px; }
+    @media (max-width: 1024px) {
+      .sa-grid-form-table,
+      #saCrossTopGrid.is-new-mode { grid-template-columns: 1fr; }
+    }
     .sa-title {
       font-size: var(--fs-title); font-weight: 800; text-transform: uppercase;
       color: var(--text); margin-bottom: 8px; letter-spacing: 0.25px; line-height: 1.35;
@@ -1006,7 +1011,7 @@
 
       <!-- SA VIEW 2: CROSS-SELL -->
       <div id="viewSaCross" class="hidden">
-        <div class="sa-grid-form-table">
+        <div class="sa-grid-form-table is-new-mode" id="saCrossTopGrid">
           <div class="sa-card" id="saCrossFormCard">
             <div class="sa-title" id="saCrossFormTitle">DAILY CASH LOAN CROSS-SELL ENTRY</div>
             <input type="hidden" id="saCsEditId" value="" />
@@ -1038,32 +1043,32 @@
             </div>
           </div>
 
-          <div class="sa-card">
-            <div class="sa-title">TODAY'S CROSS-SELL CALL LIST</div>
+          <div class="sa-card hidden" id="saCsExistingPanel">
+            <div class="sa-title">EXISTING CUSTOMER LIST</div>
+            <div class="sa-search-row">
+              <label for="saCsLookupInput">Search by:</label>
+              <input type="text" id="saCsLookupInput" placeholder="Name / Agreement No. / Phone" oninput="renderSaCsExistingList()" />
+            </div>
+            <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px;" id="saCsLookupCountLabel">Showing 0 customer record(s)</div>
             <div class="table-wrap">
               <table class="sa-table">
                 <thead>
-                  <tr><th>Date</th><th>Time</th><th>Client Name</th><th>Agreement No.</th><th>Mobile</th><th>Status</th><th>Action</th></tr>
+                  <tr><th>Client Name</th><th>Agreement No.</th><th>Mobile</th><th>Last Call / Status</th><th style="text-align:center;">Action</th></tr>
                 </thead>
-                <tbody id="saCsTableBody"></tbody>
+                <tbody id="saCsExistingTableBody"></tbody>
               </table>
             </div>
           </div>
         </div>
 
-        <div class="sa-card hidden" id="saCsExistingPanel" style="margin-top:14px;">
-          <div class="sa-title">EXISTING CUSTOMER LIST</div>
-          <div class="sa-search-row">
-            <label for="saCsLookupInput">Search by:</label>
-            <input type="text" id="saCsLookupInput" placeholder="Name / Agreement No. / Phone" oninput="renderSaCsExistingList()" />
-          </div>
-          <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px;" id="saCsLookupCountLabel">Showing 0 customer record(s)</div>
+        <div class="sa-card" style="margin-top:14px;">
+          <div class="sa-title">TODAY'S CROSS-SELL CALL LIST</div>
           <div class="table-wrap">
             <table class="sa-table">
               <thead>
-                <tr><th>Client Name</th><th>Agreement No.</th><th>Mobile</th><th>Last Call / Status</th><th style="text-align:center;">Action</th></tr>
+                <tr><th>Date</th><th>Time</th><th>Client Name</th><th>Agreement No.</th><th>Mobile</th><th>Status</th><th>Action</th></tr>
               </thead>
-              <tbody id="saCsExistingTableBody"></tbody>
+              <tbody id="saCsTableBody"></tbody>
             </table>
           </div>
         </div>
@@ -2703,12 +2708,15 @@
     function onSaCsSourceChange() {
       const source = document.getElementById("saCsSource")?.value || "new";
       const panel = document.getElementById("saCsExistingPanel");
+      const topGrid = document.getElementById("saCrossTopGrid");
       if (!panel) return;
       if (source === "existing") {
         panel.classList.remove("hidden");
+        if (topGrid) topGrid.classList.remove("is-new-mode");
         renderSaCsExistingList();
       } else {
         panel.classList.add("hidden");
+        if (topGrid) topGrid.classList.add("is-new-mode");
       }
     }
     function renderSaCsExistingList() {
