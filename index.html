@@ -1007,10 +1007,17 @@
       <!-- SA VIEW 2: CROSS-SELL -->
       <div id="viewSaCross" class="hidden">
         <div class="sa-grid-form-table">
-          <div class="sa-card">
+          <div class="sa-card" id="saCrossFormCard">
             <div class="sa-title" id="saCrossFormTitle">DAILY CASH LOAN CROSS-SELL ENTRY</div>
             <input type="hidden" id="saCsEditId" value="" />
             <div class="sa-kv-form">
+              <div class="sa-kv-row">
+                <label>Customer Source:</label>
+                <select id="saCsSource" onchange="onSaCsSourceChange()">
+                  <option value="new">Add New</option>
+                  <option value="existing">Existing List</option>
+                </select>
+              </div>
               <div class="sa-kv-row"><label>Customer Name:</label><input type="text" id="saCsCustName" placeholder="e.g., Nguyen Minh Tuan" /></div>
               <div class="sa-kv-row"><label>Agreement No.:</label><input type="text" id="saCsOldContract" placeholder="e.g., 1005215264" /></div>
               <div class="sa-kv-row"><label>Mobile Phone:</label><input type="tel" id="saCsCustPhone" placeholder="e.g., 0905222556" /></div>
@@ -1041,6 +1048,23 @@
                 <tbody id="saCsTableBody"></tbody>
               </table>
             </div>
+          </div>
+        </div>
+
+        <div class="sa-card hidden" id="saCsExistingPanel" style="margin-top:14px;">
+          <div class="sa-title">EXISTING CUSTOMER LIST</div>
+          <div class="sa-search-row">
+            <label for="saCsLookupInput">Search by:</label>
+            <input type="text" id="saCsLookupInput" placeholder="Name / Agreement No. / Phone" oninput="renderSaCsExistingList()" />
+          </div>
+          <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px;" id="saCsLookupCountLabel">Showing 0 customer record(s)</div>
+          <div class="table-wrap">
+            <table class="sa-table">
+              <thead>
+                <tr><th>Client Name</th><th>Agreement No.</th><th>Mobile</th><th>Last Call / Status</th><th style="text-align:center;">Action</th></tr>
+              </thead>
+              <tbody id="saCsExistingTableBody"></tbody>
+            </table>
           </div>
         </div>
       </div>
@@ -2676,11 +2700,82 @@
         }
       );
     }
+    function onSaCsSourceChange() {
+      const source = document.getElementById("saCsSource")?.value || "new";
+      const panel = document.getElementById("saCsExistingPanel");
+      if (!panel) return;
+      if (source === "existing") {
+        panel.classList.remove("hidden");
+        renderSaCsExistingList();
+      } else {
+        panel.classList.add("hidden");
+      }
+    }
+    function renderSaCsExistingList() {
+      if (!currentUser) return;
+      const q = (document.getElementById("saCsLookupInput")?.value || "").trim().toLowerCase();
+      const rows = [];
+      customerVault.forEach((r, idx) => {
+        if (r.saleId !== currentUser.id) return;
+        if (q) {
+          const hit = (r.custName || "").toLowerCase().includes(q)
+            || (r.contractNo || "").toLowerCase().includes(q)
+            || (r.custPhone || "").toLowerCase().includes(q);
+          if (!hit) return;
+        }
+        rows.push({ r, idx });
+      });
+      const countEl = document.getElementById("saCsLookupCountLabel");
+      if (countEl) countEl.textContent = `Showing ${rows.length} customer record(s)`;
+      const tbody = document.getElementById("saCsExistingTableBody");
+      if (!tbody) return;
+      tbody.innerHTML = rows.length === 0
+        ? `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:16px;">No matching customers found.</td></tr>`
+        : rows.map(({ r, idx }) => {
+          const prev = findExistingSaCross(currentUser.id, r.contractNo, r.custPhone);
+          const lastInfo = prev
+            ? `<span style="font-size:11px;"><strong>${formatShortDate(prev.date)}</strong> • ${prev.status}</span>`
+            : `<span style="color:var(--text-muted);font-size:11px;">Not called yet</span>`;
+          return `<tr><td style="font-weight:600;">${r.custName}</td><td>${r.contractNo}</td><td>${r.custPhone}</td><td>${lastInfo}</td><td style="text-align:center;"><button type="button" class="btn btn-primary btn-xs" onclick="selectSaCsCustomer(${idx})">Select</button></td></tr>`;
+        }).join("");
+    }
+    function selectSaCsCustomer(vaultIdx) {
+      const r = customerVault[vaultIdx];
+      if (!r) return;
+      document.getElementById("saCsEditId").value = "";
+      document.getElementById("saCrossFormTitle").textContent = "DAILY CASH LOAN CROSS-SELL ENTRY";
+      document.getElementById("saCsSubmitBtn").textContent = "Save Call Log";
+      document.getElementById("saCsCustName").value = r.custName || "";
+      document.getElementById("saCsOldContract").value = r.contractNo || "";
+      document.getElementById("saCsCustPhone").value = r.custPhone || "";
+      const fb = document.getElementById("saCsFeedback");
+      if (fb) fb.innerHTML = `<div class="alert-inline alert-info">Selected: <strong>${r.custName}</strong>. Choose Call Status and click <strong>Save Call Log</strong>.</div>`;
+      const card = document.getElementById("saCrossFormCard");
+      if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+      document.getElementById("saCsStatus")?.focus();
+    }
     function renderSaCrossView() {
       const list = crossSellRecords.filter(r => r.saleId === currentUser.id && r.date === TODAY_DATE);
       document.getElementById("saCsTableBody").innerHTML = list.length === 0
         ? `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:16px;">No cross-sell calls logged for ${formatShortDate(TODAY_DATE)}.</td></tr>`
         : list.map(r => `<tr><td>${formatShortDate(r.date)}</td><td>${(r.time||"").slice(0,5)}</td><td style="font-weight:600;">${r.custName}</td><td>${r.oldContract}</td><td>${r.custPhone}</td><td>${r.status}</td><td style="text-align:center;"><div class="sa-action-btns"><button type="button" class="sa-action-link" onclick="editSaCross('${r.id}')">Edit</button><button type="button" class="sa-action-link sa-action-delete" onclick="deleteSaCross('${r.id}')">Delete</button></div></td></tr>`).join("");
+      onSaCsSourceChange();
+    }
+    function normalizeCsKey(val) {
+      return String(val || "").trim().toLowerCase().replace(/\s+/g, "");
+    }
+    function findExistingSaCrossMatches(saleId, oldContract, custPhone) {
+      const cKey = normalizeCsKey(oldContract);
+      if (!cKey) return [];
+      return crossSellRecords.filter(x => {
+        if (x.saleId !== saleId) return false;
+        const xc = normalizeCsKey(x.oldContract);
+        return Boolean(xc && xc === cKey);
+      });
+    }
+    function findExistingSaCross(saleId, oldContract, custPhone) {
+      const matches = findExistingSaCrossMatches(saleId, oldContract, custPhone);
+      return matches.length > 0 ? matches[0] : null;
     }
     async function submitSaCross() {
       if (blockIfVisitMode("Saving cross-sell call log")) return;
@@ -2702,10 +2797,36 @@
         }
         fb.innerHTML = `<div class="alert-inline alert-success">✅ Call status updated at ${timeStr.slice(0,5)}.</div>`;
       } else {
-        const newCs = { id: "cs_" + Date.now(), date: TODAY_DATE, month: CURRENT_MONTH, time: timeStr, updatedAt: stamp, saleId: currentUser.id, saleName: currentUser.name, idCode: currentUser.idCode, channel: currentUser.channel, team: currentUser.team || "", oldContract, custName, custPhone, status };
-        crossSellRecords.unshift(newCs);
-        await saveCrossToCloud(newCs);
-        fb.innerHTML = `<div class="alert-inline alert-success">✅ Cross-sell call saved at ${timeStr.slice(0,5)}.</div>`;
+        const matches = findExistingSaCrossMatches(currentUser.id, oldContract, custPhone);
+        if (matches.length > 0) {
+          const primary = matches[0];
+          const updated = {
+            ...primary,
+            date: TODAY_DATE,
+            month: CURRENT_MONTH,
+            time: timeStr,
+            updatedAt: stamp,
+            saleName: currentUser.name,
+            idCode: currentUser.idCode,
+            channel: currentUser.channel,
+            team: currentUser.team || "",
+            oldContract,
+            custName,
+            custPhone,
+            status
+          };
+          const dupIds = new Set(matches.slice(1).map(m => m.id));
+          crossSellRecords = crossSellRecords.filter(x => x.id !== primary.id && !dupIds.has(x.id));
+          crossSellRecords.unshift(updated);
+          await saveCrossToCloud(updated);
+          for (const dId of dupIds) { await deleteCrossFromCloud(dId); }
+          fb.innerHTML = `<div class="alert-inline alert-success">✅ Updated latest call status for <strong>${custName}</strong> (${formatShortDate(TODAY_DATE)} ${timeStr.slice(0,5)}).</div>`;
+        } else {
+          const newCs = { id: "cs_" + Date.now(), date: TODAY_DATE, month: CURRENT_MONTH, time: timeStr, updatedAt: stamp, saleId: currentUser.id, saleName: currentUser.name, idCode: currentUser.idCode, channel: currentUser.channel, team: currentUser.team || "", oldContract, custName, custPhone, status };
+          crossSellRecords.unshift(newCs);
+          await saveCrossToCloud(newCs);
+          fb.innerHTML = `<div class="alert-inline alert-success">✅ Cross-sell call saved at ${timeStr.slice(0,5)}.</div>`;
+        }
       }
       resetSaCrossForm(false); renderSaCrossView();
     }
