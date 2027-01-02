@@ -457,6 +457,30 @@
       width: auto; min-width: 170px; padding: 6px 10px;
       border: 1px solid #94a3b8; border-radius: 5px; font-size: var(--fs-base);
     }
+    .dmy-date-wrap {
+      position: relative; display: inline-flex; align-items: center;
+      width: 132px; flex-shrink: 0;
+    }
+    .dmy-date-wrap input.dmy-date-text {
+      width: 100% !important; padding-right: 28px !important;
+      font-variant-numeric: tabular-nums;
+    }
+    .dmy-date-wrap .dmy-cal-btn {
+      position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer; padding: 2px 4px;
+      font-size: 13px; line-height: 1; color: #475569; z-index: 2;
+    }
+    .dmy-date-wrap .dmy-cal-btn:hover { color: var(--primary); }
+    .dmy-date-wrap input.dmy-native-hidden {
+      position: absolute; opacity: 0; pointer-events: none;
+      width: 1px !important; height: 1px !important; right: 6px; bottom: 0; padding: 0; border: 0;
+    }
+    .tl-month-year-group { display: inline-flex; align-items: center; gap: 5px; }
+    .tl-month-year-group select { width: auto; min-width: 72px; }
+    @media (max-width: 768px) {
+      .dmy-date-wrap { width: 100%; }
+      .tl-month-year-group { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    }
     .tl-filter-bar {
       display: flex; align-items: center; justify-content: space-between;
       gap: 10px; flex-wrap: wrap; margin-bottom: 10px;
@@ -1121,7 +1145,11 @@
             <div style="font-size:12px;font-weight:700;color:#334155;">1. Sale Agent Performance Detail:</div>
             <div class="tl-filter-group">
               <label for="tlPerfDayFilter">Filter by Date:</label>
-              <input type="date" id="tlPerfDayFilter" onchange="renderTlPerfView()" />
+              <span class="dmy-date-wrap">
+                <input type="text" id="tlPerfDayFilterDisplay" class="dmy-date-text" placeholder="dd/mm/yyyy" maxlength="10" inputmode="numeric" autocomplete="off" oninput="onDmyTextInput('tlPerfDayFilter', true)" />
+                <button type="button" class="dmy-cal-btn" onclick="openNativeDatePicker('tlPerfDayFilter')" title="Choose date">📅</button>
+                <input type="date" id="tlPerfDayFilter" class="dmy-native-hidden" onchange="onTlPerfDatePickerChange()" />
+              </span>
               <button type="button" class="btn btn-outline btn-xs" onclick="setTlPerfFilterAllMonth()">Full Month (MTD)</button>
             </div>
           </div>
@@ -1153,10 +1181,18 @@
                 <label for="tlCsTeamFilter">Team:</label>
                 <select id="tlCsTeamFilter" onchange="renderTlCrossView()"><option value="ALL">All Teams</option></select>
               </span>
-              <label for="tlCsMonthFilter">Month:</label>
-              <input type="month" id="tlCsMonthFilter" onchange="onTlCsMonthChange()" />
-              <label for="tlCsDateFilter">Date:</label>
-              <input type="date" id="tlCsDateFilter" value="" onchange="renderTlCrossView()" />
+              <label for="tlCsMonthSelect">Month:</label>
+              <span class="tl-month-year-group">
+                <select id="tlCsMonthSelect" onchange="onTlCsMonthSelectChange()" title="Select month"></select>
+                <select id="tlCsYearSelect" onchange="onTlCsMonthSelectChange()" title="Select year"></select>
+              </span>
+              <input type="hidden" id="tlCsMonthFilter" value="" />
+              <label for="tlCsDateFilterDisplay">Date:</label>
+              <span class="dmy-date-wrap">
+                <input type="text" id="tlCsDateFilterDisplay" class="dmy-date-text" placeholder="dd/mm/yyyy" maxlength="10" inputmode="numeric" autocomplete="off" oninput="onDmyTextInput('tlCsDateFilter', false)" />
+                <button type="button" class="dmy-cal-btn" onclick="openNativeDatePicker('tlCsDateFilter')" title="Choose date">📅</button>
+                <input type="date" id="tlCsDateFilter" class="dmy-native-hidden" value="" onchange="onTlCsDatePickerChange()" />
+              </span>
               <button type="button" class="btn btn-outline btn-xs" onclick="clearTlCsDateFilter()">All Dates</button>
               <input type="text" id="tlCsSearch" placeholder="Search SA, client, agreement, phone..." style="min-width:210px;" oninput="renderTlCrossView()" />
             </div>
@@ -1918,6 +1954,122 @@
       const [y, m, d] = isoDate.split("-");
       return `${d}/${m}/${y.slice(2)}`;
     }
+    function formatDmyDate(isoDate) {
+      if (!isoDate || isoDate.length < 10) return "";
+      const [y, m, d] = isoDate.slice(0, 10).split("-");
+      if (!y || !m || !d) return "";
+      return `${d}/${m}/${y}`;
+    }
+    function parseDmyToIso(dmyStr) {
+      const s = String(dmyStr || "").trim();
+      const match = s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      if (!match) return "";
+      const dd = parseInt(match[1], 10);
+      const mm = parseInt(match[2], 10);
+      const yyyy = parseInt(match[3], 10);
+      if (mm < 1 || mm > 12 || dd < 1 || dd > 31 || yyyy < 2000 || yyyy > 2100) return "";
+      const dt = new Date(yyyy, mm - 1, dd);
+      if (dt.getFullYear() !== yyyy || dt.getMonth() !== mm - 1 || dt.getDate() !== dd) return "";
+      return `${yyyy}-${String(mm).padStart(2, "0")}-${String(dd).padStart(2, "0")}`;
+    }
+    function openNativeDatePicker(hiddenId) {
+      const el = document.getElementById(hiddenId);
+      if (!el) return;
+      if (typeof el.showPicker === "function") {
+        try { el.showPicker(); return; } catch (e) {}
+      }
+      el.focus();
+      el.click();
+    }
+    function onDmyTextInput(hiddenId, isTlPerf) {
+      const disp = document.getElementById(hiddenId + "Display");
+      const hid = document.getElementById(hiddenId);
+      if (!disp || !hid) return;
+      const digits = disp.value.replace(/\D/g, "").slice(0, 8);
+      let formatted = digits;
+      if (digits.length > 4) formatted = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+      else if (digits.length > 2) formatted = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+      if (disp.value !== formatted) disp.value = formatted;
+
+      if (!digits) {
+        hid.value = "";
+        if (!isTlPerf) renderTlCrossView();
+        return;
+      }
+      if (digits.length === 8) {
+        const iso = parseDmyToIso(formatted);
+        if (iso) {
+          hid.value = iso;
+          if (isTlPerf) {
+            tlPerfFilterMode = "DAY";
+            renderTlPerfView();
+          } else {
+            syncTlCsMonthYearFromIso(iso);
+            renderTlCrossView();
+          }
+        }
+      }
+    }
+    function onTlPerfDatePickerChange() {
+      const hid = document.getElementById("tlPerfDayFilter");
+      const disp = document.getElementById("tlPerfDayFilterDisplay");
+      if (hid && disp) disp.value = formatDmyDate(hid.value);
+      tlPerfFilterMode = "DAY";
+      renderTlPerfView();
+    }
+    function onTlCsDatePickerChange() {
+      const hid = document.getElementById("tlCsDateFilter");
+      const disp = document.getElementById("tlCsDateFilterDisplay");
+      if (hid && disp) disp.value = formatDmyDate(hid.value);
+      if (hid && hid.value) syncTlCsMonthYearFromIso(hid.value);
+      renderTlCrossView();
+    }
+    function syncTlCsMonthYearFromIso(isoDate) {
+      if (!isoDate || isoDate.length < 7) return;
+      const ym = isoDate.slice(0, 7);
+      const mEl = document.getElementById("tlCsMonthFilter");
+      if (mEl) mEl.value = ym;
+      populateTlCsMonthYearSelects(ym);
+    }
+    function populateTlCsMonthYearSelects(selectedYm) {
+      const mSel = document.getElementById("tlCsMonthSelect");
+      const ySel = document.getElementById("tlCsYearSelect");
+      const hEl = document.getElementById("tlCsMonthFilter");
+      if (!mSel || !ySel) return;
+      const targetYm = selectedYm !== undefined ? selectedYm : (hEl ? hEl.value : CURRENT_MONTH);
+      const [curY] = CURRENT_MONTH.split("-");
+      const yearsSet = new Set([String(Number(curY) - 1), curY, String(Number(curY) + 1)]);
+      if (targetYm && targetYm.length >= 4) yearsSet.add(targetYm.slice(0, 4));
+      (crossSellRecords || []).forEach(r => {
+        const y = (r.month || r.date || "").slice(0, 4);
+        if (/^\d{4}$/.test(y)) yearsSet.add(y);
+      });
+      const years = Array.from(yearsSet).sort((a, b) => Number(b) - Number(a));
+      const shortNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const selY = targetYm && targetYm.length >= 4 ? targetYm.slice(0, 4) : "ALL";
+      const selM = targetYm && targetYm.length >= 7 ? targetYm.slice(5, 7) : "ALL";
+
+      mSel.innerHTML = `<option value="ALL">All Months</option>` +
+        shortNames.map((n, i) => {
+          const mv = String(i + 1).padStart(2, "0");
+          return `<option value="${mv}" ${selM === mv ? "selected" : ""}>${n}</option>`;
+        }).join("");
+      ySel.innerHTML = `<option value="ALL">All Years</option>` +
+        years.map(y => `<option value="${y}" ${selY === y ? "selected" : ""}>${y}</option>`).join("");
+    }
+    function onTlCsMonthSelectChange() {
+      const mSel = document.getElementById("tlCsMonthSelect");
+      const ySel = document.getElementById("tlCsYearSelect");
+      const hEl = document.getElementById("tlCsMonthFilter");
+      const mVal = mSel ? mSel.value : "ALL";
+      const yVal = ySel ? ySel.value : "ALL";
+      if (hEl) {
+        if (mVal !== "ALL" && yVal !== "ALL") hEl.value = `${yVal}-${mVal}`;
+        else if (yVal !== "ALL" && mVal === "ALL") hEl.value = `${yVal}-`;
+        else hEl.value = "";
+      }
+      onTlCsMonthChange();
+    }
     function getMonthLabel(yearMonth) {
       const [y, m] = yearMonth.split("-").map(Number);
       const shortNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -2522,7 +2674,7 @@
     }
 
     // ==================== SHARED DAILY + 6M MATRIX (DYNAMIC PRODUCTS) ====================
-    function renderPerfMatrices(dailyTableId, recent6MTableId, matchSaleFn) {
+    function renderPerfMatrices(dailyTableId, recent6MTableId, matchSaleFn, extraOpts = null) {
       pruneOldMonthlyData(MONTH_RETENTION_LIMIT);
       const [curYear, curMonthNum] = CURRENT_MONTH.split("-");
       const totalDaysInMonth = getDaysInMonth(CURRENT_MONTH);
@@ -2583,6 +2735,30 @@
       const mData = {};
       months.forEach(m => { mData[m.key] = createEmptyProductBucket(prodList, true); });
       mData[CURRENT_MONTH] = { ...mtd };
+      dailyRolledUpByDay.forEach(r => {
+        if (!matchSaleFn(r.saleId)) return;
+        const mk = (r.date || "").slice(0, 7);
+        if (!mData[mk] || mk === CURRENT_MONTH) return;
+        mData[mk].loans += r.loans || 0;
+        let rowSum = 0;
+        Object.entries(r.products || {}).forEach(([rawK, rawV]) => {
+          const v = Number(rawV || 0);
+          if (!v) return;
+          const pk = matchProductKey(rawK, prodList);
+          if (pk && mData[mk][pk] !== undefined) mData[mk][pk] += v;
+          rowSum += v;
+        });
+        mData[mk].total += rowSum || Number(r.total || 0);
+      });
+      dailySalesDetails.forEach(r => {
+        if (!matchSaleFn(r.saleId)) return;
+        const mk = (r.date || "").slice(0, 7);
+        if (!mData[mk] || mk === CURRENT_MONTH) return;
+        const pk = matchProductKey(r.product, prodList), v = Number(r.amount) || 0;
+        mData[mk].loans += 1;
+        if (pk && mData[mk][pk] !== undefined) mData[mk][pk] += v;
+        mData[mk].total += v;
+      });
       compressedM1Daily.forEach(r => {
         if (!matchSaleFn(r.saleId)) return;
         const mk = (r.date || "").slice(0, 7); if (!mData[mk] || mk === CURRENT_MONTH) return;
@@ -2605,11 +2781,37 @@
         mData[r.month].total += Number(r.amount || 0);
       });
 
+      let extraRowsHtml = "";
+      if (extraOpts && extraOpts.showTeamActiveRows) {
+        const teamName = extraOpts.teamName || "";
+        const activeSaCur = Number(extraOpts.activeSaCount || 0);
+        const saByMonth = {};
+        const volPerSaByMonth = {};
+        months.forEach(m => {
+          const hasData = mData[m.key].total > 0 || mData[m.key].loans > 0;
+          let count = 0;
+          if (m.key === CURRENT_MONTH) {
+            count = activeSaCur;
+          } else if (typeof historicalActiveSaByTeam === "object" && historicalActiveSaByTeam[teamName]?.[m.key] != null) {
+            count = Number(historicalActiveSaByTeam[teamName][m.key] || 0);
+          } else if (hasData) {
+            count = activeSaCur;
+          }
+          saByMonth[m.key] = count;
+          volPerSaByMonth[m.key] = (count > 0 && mData[m.key].total > 0) ? (mData[m.key].total / count) : 0;
+        });
+        extraRowsHtml = `
+          <tr><td class="item-col">#SA active</td>${months.map(m => `<td class="num">${formatLoans(saByMonth[m.key])}</td>`).join("")}</tr>
+          <tr><td class="item-col">Vol/SA active</td>${months.map(m => `<td class="num">${formatVol(volPerSaByMonth[m.key])}</td>`).join("")}</tr>
+        `;
+      }
+
       document.getElementById(recent6MTableId).innerHTML = `
         <thead><tr><th class="item-col">Last 6 Months</th>${months.map(m => `<th class="num">${m.label}</th>`).join("")}</tr></thead>
         <tbody>
           ${rowSpecs.map(s => `<tr><td class="item-col">${s.label}</td>${months.map(m => `<td class="num">${fmtVal(mData[m.key][s.key], s.isVol)}</td>`).join("")}</tr>`).join("")}
           <tr class="sa-grand"><td class="item-col">Grand Total</td>${months.map(m => `<td class="num">${formatVol(mData[m.key].total, "-")}</td>`).join("")}</tr>
+          ${extraRowsHtml}
         </tbody>
       `;
     }
@@ -2914,8 +3116,8 @@
     function renderTlPerfView() {
       const dayInput = document.getElementById("tlPerfDayFilter");
       if (!dayInput.value) dayInput.value = TODAY_DATE;
-      const activeEl = document.activeElement;
-      if (activeEl === dayInput) tlPerfFilterMode = "DAY";
+      const dayDisp = document.getElementById("tlPerfDayFilterDisplay");
+      if (dayDisp && document.activeElement !== dayDisp) dayDisp.value = formatDmyDate(dayInput.value);
       const selDate = dayInput.value || TODAY_DATE;
       document.getElementById("tlPerfTitle").textContent = `TEAM PERFORMANCE - ${getMonthLabel(CURRENT_MONTH)}`;
       document.getElementById("tlPerfSubline").textContent =
@@ -2985,13 +3187,17 @@
         </tbody>
       `;
 
-      renderPerfMatrices("tlPerfDailyMatrix", "tlPerfRecent6M", saleId => saIdSet.has(saleId));
+      renderPerfMatrices("tlPerfDailyMatrix", "tlPerfRecent6M", saleId => saIdSet.has(saleId), { showTeamActiveRows: true, teamName: currentUser.team || "", activeSaCount: teamSAs.length });
     }
 
     // ==================== TL & ADMIN: CROSS-SELL RECORDS (XSELL) ====================
     function initTlCrossFilters() {
       const mEl = document.getElementById("tlCsMonthFilter");
       if (mEl && !mEl.value) mEl.value = CURRENT_MONTH;
+      populateTlCsMonthYearSelects(mEl ? mEl.value : CURRENT_MONTH);
+      const dEl = document.getElementById("tlCsDateFilter");
+      const dDisp = document.getElementById("tlCsDateFilterDisplay");
+      if (dEl && dDisp) dDisp.value = formatDmyDate(dEl.value);
       const isAdmin = currentUser && currentUser.role === "Admin";
       const adminWrap = document.getElementById("tlCsAdminFilters");
       adminWrap.classList.toggle("hidden", !isAdmin);
@@ -3039,13 +3245,20 @@
     }
 
     function onTlCsMonthChange() {
-      const m = document.getElementById("tlCsMonthFilter").value;
+      const m = document.getElementById("tlCsMonthFilter").value || "";
       const dEl = document.getElementById("tlCsDateFilter");
-      if (dEl.value && !dEl.value.startsWith(m)) dEl.value = "";
+      const dDisp = document.getElementById("tlCsDateFilterDisplay");
+      if (dEl && dEl.value && m && !dEl.value.startsWith(m)) {
+        dEl.value = "";
+        if (dDisp) dDisp.value = "";
+      }
       renderTlCrossView();
     }
     function clearTlCsDateFilter() {
-      document.getElementById("tlCsDateFilter").value = "";
+      const dEl = document.getElementById("tlCsDateFilter");
+      const dDisp = document.getElementById("tlCsDateFilterDisplay");
+      if (dEl) dEl.value = "";
+      if (dDisp) dDisp.value = "";
       renderTlCrossView();
     }
     function getTlCrossFilteredRows() {
@@ -3066,7 +3279,7 @@
       }
 
       if (date) rows = rows.filter(r => r.date === date);
-      else if (month) rows = rows.filter(r => r.month === month);
+      else if (month) rows = rows.filter(r => (month.endsWith("-") ? (r.month || "").startsWith(month) : r.month === month));
 
       if (q) {
         rows = rows.filter(r =>
@@ -3461,6 +3674,16 @@
           cur.total += rowSum || Number(r.total || 0);
         });
 
+        dailySalesDetails.forEach(r => {
+          if (!saIdSet.has(r.saleId) || !(r.date || "").startsWith(`${prevM.key}-`)) return;
+          prevTotal += Number(r.amount) || 0;
+        });
+        dailyRolledUpByDay.forEach(r => {
+          if (!saIdSet.has(r.saleId) || !(r.date || "").startsWith(`${prevM.key}-`)) return;
+          let rowSum = 0;
+          Object.values(r.products || {}).forEach(rawV => { rowSum += Number(rawV || 0); });
+          prevTotal += rowSum || Number(r.total || 0);
+        });
         compressedM1Daily.forEach(r => {
           if (!saIdSet.has(r.saleId) || !(r.date || "").startsWith(`${prevM.key}-`)) return;
           prevTotal += Number(r.amount || 0);
@@ -3915,8 +4138,11 @@
     window.addEventListener("DOMContentLoaded", () => {
       const tlDay = document.getElementById("tlPerfDayFilter");
       if (tlDay) tlDay.value = TODAY_DATE;
+      const tlDayDisp = document.getElementById("tlPerfDayFilterDisplay");
+      if (tlDayDisp) tlDayDisp.value = formatDmyDate(TODAY_DATE);
       const csMonth = document.getElementById("tlCsMonthFilter");
       if (csMonth) csMonth.value = CURRENT_MONTH;
+      populateTlCsMonthYearSelects(CURRENT_MONTH);
 
       populateChannelsSelect("regChannel");
       populateRegTeams();
