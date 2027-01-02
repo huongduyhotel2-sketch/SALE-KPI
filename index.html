@@ -609,6 +609,255 @@
       margin-top: 2px; font-variant-numeric: tabular-nums;
     }
 
+    /* 3-Tier Supabase Storage Monitor */
+    .storage-monitor-wrap {
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .storage-tier-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .storage-tier-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      color: #1e293b;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .storage-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .storage-kpi-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+    }
+    .storage-kpi-card.is-runway {
+      background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+      border-color: #bfdbfe;
+    }
+    .storage-kpi-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.25px;
+    }
+    .storage-kpi-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+    .storage-kpi-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .storage-progress-track {
+      width: 100%;
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .storage-progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.35s ease;
+    }
+    .storage-charts-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      gap: 14px;
+    }
+    .storage-chart-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      min-width: 0;
+    }
+    .storage-chart-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 2px;
+    }
+    .storage-chart-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+    .storage-donut-layout {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .storage-donut-svg-wrap {
+      position: relative;
+      width: 164px;
+      height: 164px;
+      flex-shrink: 0;
+    }
+    .storage-donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+    }
+    .storage-donut-center-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+    .storage-donut-center-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+    .storage-legend-list {
+      flex: 1;
+      min-width: 170px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .storage-legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+    }
+    .storage-legend-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .storage-legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .storage-legend-name {
+      color: #334155;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .storage-legend-val {
+      font-weight: 700;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .storage-hbar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .storage-hbar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .storage-hbar-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+    }
+    .storage-hbar-name {
+      font-weight: 700;
+      color: #1e293b;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .storage-hbar-num {
+      font-weight: 700;
+      color: #334155;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      font-size: 11px;
+    }
+    .storage-hbar-track {
+      width: 100%;
+      height: 11px;
+      background: #f1f5f9;
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+    }
+    .storage-hbar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.35s ease;
+    }
+    .storage-detail-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .storage-table-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    @media (max-width: 960px) {
+      .storage-charts-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .storage-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .storage-kpi-card { padding: 10px 11px; }
+      .storage-kpi-val { font-size: 16px; }
+      .storage-chart-card { padding: 12px; }
+      .storage-donut-svg-wrap { width: 148px; height: 148px; }
+      .storage-legend-list { min-width: 100%; }
+      .storage-detail-card { padding: 10px; }
+    }
+
     /* Mobile Anti-Capture */
     body.mobile-protected {
       -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none;
@@ -1329,6 +1578,58 @@
           <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px;">
             Download all cloud records to your laptop as a <code>.json</code> backup file, or restore system data quickly in case of unexpected data loss.
           </div>
+          <!-- 3-TIER SUPABASE STORAGE MONITOR (500 MB FREE TIER) -->
+          <div class="storage-monitor-wrap" id="storageMonitorWrap">
+            <div>
+              <div class="storage-tier-head">
+                <div class="storage-tier-title">📊 Tier 1 — Supabase Free Tier Overview (500 MB)</div>
+                <span class="badge badge-info" id="storageHealthBadge">Calculating...</span>
+              </div>
+              <div class="storage-kpi-grid" id="storageTier1Grid"></div>
+            </div>
+
+            <div>
+              <div class="storage-tier-head">
+                <div class="storage-tier-title">📈 Tier 2 — Storage Breakdown Charts</div>
+                <span style="font-size:11px;color:var(--text-muted);">Estimated with ~35% Postgres index/metadata overhead</span>
+              </div>
+              <div class="storage-charts-grid">
+                <div class="storage-chart-card">
+                  <div class="storage-chart-title">1. Storage Share by Table (Donut)</div>
+                  <div class="storage-chart-sub">Proportion of estimated database storage</div>
+                  <div class="storage-donut-layout" id="storageDonutChart"></div>
+                </div>
+                <div class="storage-chart-card">
+                  <div class="storage-chart-title">2. Storage Volume by Table (Horizontal Bar)</div>
+                  <div class="storage-chart-sub">Estimated size &amp; total records per table</div>
+                  <div class="storage-hbar-list" id="storageHbarChart"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="storage-detail-card">
+              <div class="storage-tier-head" style="margin-bottom:8px;">
+                <div class="storage-tier-title">🗂️ Tier 3 — Table Record Summary</div>
+                <span style="font-size:11px;color:var(--text-muted);" id="storageUpdatedNote">Live estimate from loaded Cloud data</span>
+              </div>
+              <div class="table-wrap" style="max-height:360px;">
+                <table class="sa-table" id="storageTier3Table">
+                  <thead>
+                    <tr>
+                      <th>Table Name</th>
+                      <th class="num">Records</th>
+                      <th class="num">Avg. Bytes / Row</th>
+                      <th class="num">Est. Size</th>
+                      <th class="num">Share (%)</th>
+                      <th>Retention / Note</th>
+                    </tr>
+                  </thead>
+                  <tbody id="storageTier3Body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
           <div class="backup-stats-grid" id="backupStatsGrid"></div>
           <div class="backup-grid">
             <div class="backup-panel">
@@ -3748,7 +4049,219 @@
     }
 
     // ==================== BACKUP DATA & RESTORE (ADMIN ONLY) ====================
+    function formatBytesHuman(bytes) {
+      const b = Math.max(0, Number(bytes) || 0);
+      if (b < 1024) return `${Math.round(b)} B`;
+      if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
+      return `${(b / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function estimateArrayBytes(arr, overheadFactor = 1.35) {
+      try {
+        const raw = new Blob([JSON.stringify(arr || [])]).size;
+        return Math.round(raw * overheadFactor);
+      } catch (e) {
+        return Math.round(JSON.stringify(arr || []).length * 1.1 * overheadFactor);
+      }
+    }
+
+    function renderStorageMonitor3Tier() {
+      const tier1El = document.getElementById("storageTier1Grid");
+      const donutEl = document.getElementById("storageDonutChart");
+      const hbarEl = document.getElementById("storageHbarChart");
+      const tbodyEl = document.getElementById("storageTier3Body");
+      const badgeEl = document.getElementById("storageHealthBadge");
+      const noteEl = document.getElementById("storageUpdatedNote");
+      if (!tier1El || !donutEl || !hbarEl || !tbodyEl) return;
+
+      const FREE_TIER_MB = 500;
+      const FREE_TIER_BYTES = FREE_TIER_MB * 1024 * 1024;
+      const OVERHEAD = 1.35;
+
+      const tableSpecs = [
+        { key: "daily_sales_details", label: "Daily Sales (Details)", rows: dailySalesDetails, color: "#1d4ed8", note: "Current month detail rows" },
+        { key: "customer_vault", label: "Customer Vault", rows: customerVault, color: "#059669", note: "Permanent customer lookup" },
+        { key: "cross_sell_records", label: "Cross-Sell (Xsell)", rows: crossSellRecords, color: "#7c3aed", note: "Call log history" },
+        { key: "daily_rolled_up", label: "Rolled-up Daily", rows: dailyRolledUpByDay, color: "#0284c7", note: "Up to 6 months window" },
+        { key: "compressed_m1_daily", label: "Compressed (M-1)", rows: compressedM1Daily, color: "#d97706", note: "Daily summary (M-1)" },
+        { key: "compressed_m2_monthly", label: "Compressed (M-2)", rows: compressedM2Monthly, color: "#ea580c", note: "Monthly summary (M-2..M-6)" },
+        { key: "users", label: "Users & Roles", rows: users, color: "#0f766e", note: "Active/Deactive/Pending accounts" },
+        { key: "app_config", label: "App Config & Catalogs", rows: [{ key: "org_data", value: orgData }, { key: "dynamic_catalogs", value: dynamicCatalogs }], color: "#64748b", note: "Channels, teams, products" }
+      ];
+
+      const items = tableSpecs.map(t => {
+        const count = Array.isArray(t.rows) ? t.rows.length : 0;
+        const estBytes = estimateArrayBytes(t.rows, OVERHEAD);
+        const avgRow = count > 0 ? Math.round(estBytes / count) : 0;
+        return { ...t, count, estBytes, avgRow };
+      });
+
+      const totalBytes = items.reduce((sum, x) => sum + x.estBytes, 0);
+      const totalRecords = items.reduce((sum, x) => sum + x.count, 0);
+      const usedMB = totalBytes / (1024 * 1024);
+      const remainingMB = Math.max(0, FREE_TIER_MB - usedMB);
+      const usedPct = Math.min(100, (usedMB / FREE_TIER_MB) * 100);
+
+      // Estimate monthly growth from distinct months present across transactional tables
+      const monthSet = new Set();
+      (dailySalesDetails || []).forEach(r => { if (r.date && r.date.length >= 7) monthSet.add(r.date.slice(0, 7)); });
+      (dailyRolledUpByDay || []).forEach(r => { if (r.date && r.date.length >= 7) monthSet.add(r.date.slice(0, 7)); });
+      (compressedM1Daily || []).forEach(r => { if (r.date && r.date.length >= 7) monthSet.add(r.date.slice(0, 7)); });
+      (compressedM2Monthly || []).forEach(r => { if (r.month && r.month.length >= 7) monthSet.add(r.month.slice(0, 7)); });
+      (crossSellRecords || []).forEach(r => { if (r.month && r.month.length >= 7) monthSet.add(r.month.slice(0, 7)); });
+      const activeMonths = Math.max(1, monthSet.size);
+      const growthMBPerMonth = usedMB / activeMonths;
+
+      // Est. Runway Left before reaching 500 MB Free Tier
+      let runwayText = "—";
+      let runwaySub = "Not enough data";
+      if (usedMB >= FREE_TIER_MB) {
+        runwayText = "0 mos";
+        runwaySub = "Reached 500 MB limit";
+      } else if (growthMBPerMonth > 0.0001) {
+        const monthsLeft = remainingMB / growthMBPerMonth;
+        if (monthsLeft >= 120) {
+          runwayText = "> 10 yrs";
+          runwaySub = `~${Math.round(monthsLeft)} mos at current pace`;
+        } else if (monthsLeft >= 24) {
+          runwayText = `~${(monthsLeft / 12).toFixed(1)} yrs`;
+          runwaySub = `${Math.round(monthsLeft)} mos before 500 MB`;
+        } else {
+          runwayText = `~${monthsLeft.toFixed(1)} mos`;
+          runwaySub = "Plan upgrade / cleanup soon";
+        }
+      }
+
+      // Health status color & badge
+      let barColor = "#059669";
+      let badgeCls = "badge-active";
+      let badgeTxt = "🟢 Healthy";
+      if (usedPct >= 85) {
+        barColor = "#dc2626"; badgeCls = "badge-rejected"; badgeTxt = "🔴 Critical (>=85%)";
+      } else if (usedPct >= 65) {
+        barColor = "#d97706"; badgeCls = "badge-pending"; badgeTxt = "🟡 Warning (>=65%)";
+      }
+      if (badgeEl) {
+        badgeEl.className = `badge ${badgeCls}`;
+        badgeEl.textContent = badgeTxt;
+      }
+
+      // TIER 1: 4 KPI Cards
+      tier1El.innerHTML = `
+        <div class="storage-kpi-card">
+          <div class="storage-kpi-label">Used Storage</div>
+          <div class="storage-kpi-val" style="color:${barColor};">${usedMB < 1 ? formatBytesHuman(totalBytes) : usedMB.toFixed(2) + " MB"}</div>
+          <div class="storage-kpi-sub"><strong>${usedPct < 0.1 && usedMB > 0 ? "<0.1%" : usedPct.toFixed(1) + "%"}</strong> of 500 MB</div>
+          <div class="storage-progress-track"><div class="storage-progress-fill" style="width:${Math.max(usedMB > 0 ? 1 : 0, usedPct)}%;background:${barColor};"></div></div>
+        </div>
+        <div class="storage-kpi-card">
+          <div class="storage-kpi-label">Remaining Free</div>
+          <div class="storage-kpi-val" style="color:#0f172a;">${remainingMB.toFixed(2)} MB</div>
+          <div class="storage-kpi-sub">${(100 - usedPct).toFixed(1)}% available on Free Tier</div>
+        </div>
+        <div class="storage-kpi-card">
+          <div class="storage-kpi-label">Est. Growth / Month</div>
+          <div class="storage-kpi-val" style="color:#1d4ed8;">${growthMBPerMonth < 0.01 ? (growthMBPerMonth * 1024).toFixed(1) + " KB" : growthMBPerMonth.toFixed(2) + " MB"}</div>
+          <div class="storage-kpi-sub">Avg across ${activeMonths} active month(s)</div>
+        </div>
+        <div class="storage-kpi-card is-runway">
+          <div class="storage-kpi-label">Est. Runway Left</div>
+          <div class="storage-kpi-val" style="color:#1e40af;">${runwayText}</div>
+          <div class="storage-kpi-sub">${runwaySub}</div>
+        </div>
+      `;
+
+      // Sort by size descending for Tier 2 charts
+      const sorted = items.slice().sort((a, b) => b.estBytes - a.estBytes);
+      const safeTotal = totalBytes > 0 ? totalBytes : 1;
+
+      // TIER 2 - Chart 1: Donut SVG
+      const size = 160;
+      const stroke = 24;
+      const radius = (size - stroke) / 2;
+      const circumference = 2 * Math.PI * radius;
+      let cumulativePct = 0;
+      const segmentsSvg = sorted.map(item => {
+        const pct = item.estBytes / safeTotal;
+        const dashLen = pct * circumference;
+        const dashOffset = -cumulativePct * circumference;
+        cumulativePct += pct;
+        if (dashLen <= 0.2) return "";
+        return `<circle cx="${size/2}" cy="${size/2}" r="${radius}" fill="none" stroke="${item.color}" stroke-width="${stroke}" stroke-dasharray="${dashLen.toFixed(2)} ${circumference.toFixed(2)}" stroke-dashoffset="${dashOffset.toFixed(2)}" transform="rotate(-90 ${size/2} ${size/2})"></circle>`;
+      }).join("");
+
+      const legendHtml = sorted.map(item => {
+        const pct = ((item.estBytes / safeTotal) * 100);
+        return `
+          <div class="storage-legend-item">
+            <span class="storage-legend-left">
+              <span class="storage-legend-dot" style="background:${item.color};"></span>
+              <span class="storage-legend-name" title="${item.label}">${item.label}</span>
+            </span>
+            <span class="storage-legend-val">${pct < 0.1 && item.estBytes > 0 ? "<0.1" : pct.toFixed(1)}%</span>
+          </div>`;
+      }).join("");
+
+      donutEl.innerHTML = `
+        <div class="storage-donut-svg-wrap">
+          <svg viewBox="0 0 ${size} ${size}" width="100%" height="100%" aria-label="Storage breakdown donut chart">
+            <circle cx="${size/2}" cy="${size/2}" r="${radius}" fill="none" stroke="#e2e8f0" stroke-width="${stroke}"></circle>
+            ${segmentsSvg}
+          </svg>
+          <div class="storage-donut-center">
+            <div class="storage-donut-center-val">${usedMB < 1 ? formatBytesHuman(totalBytes) : usedMB.toFixed(2) + " MB"}</div>
+            <div class="storage-donut-center-lbl">Est. Used</div>
+          </div>
+        </div>
+        <div class="storage-legend-list">${legendHtml}</div>
+      `;
+
+      // TIER 2 - Chart 2: Horizontal Bar Chart
+      const maxBytes = Math.max(1, ...sorted.map(x => x.estBytes));
+      hbarEl.innerHTML = sorted.map(item => {
+        const widthPct = item.estBytes > 0 ? Math.max(2, (item.estBytes / maxBytes) * 100) : 0;
+        return `
+          <div class="storage-hbar-row">
+            <div class="storage-hbar-meta">
+              <span class="storage-hbar-name">${item.label}</span>
+              <span class="storage-hbar-num">${formatBytesHuman(item.estBytes)} • ${formatLoans(item.count, "0")} rows</span>
+            </div>
+            <div class="storage-hbar-track">
+              <div class="storage-hbar-fill" style="width:${widthPct.toFixed(1)}%;background:${item.color};"></div>
+            </div>
+          </div>`;
+      }).join("");
+
+      // TIER 3: Detailed Table Summary
+      tbodyEl.innerHTML = sorted.map(item => {
+        const pct = (item.estBytes / safeTotal) * 100;
+        return `
+          <tr>
+            <td style="font-weight:700;"><span class="storage-table-dot" style="background:${item.color};"></span>${item.label} <span style="font-weight:500;color:var(--text-muted);font-size:10.5px;">(${item.key})</span></td>
+            <td class="num">${formatLoans(item.count, "0")}</td>
+            <td class="num">${formatLoans(item.avgRow, "0")}</td>
+            <td class="num" style="font-weight:700;">${formatBytesHuman(item.estBytes)}</td>
+            <td class="num">${pct < 0.1 && item.estBytes > 0 ? "<0.1%" : pct.toFixed(1) + "%"}</td>
+            <td style="color:var(--text-muted);font-size:11px;">${item.note}</td>
+          </tr>`;
+      }).join("") + `
+        <tr class="sa-grand">
+          <td>Grand Total (Estimated DB)</td>
+          <td class="num">${formatLoans(totalRecords, "0")}</td>
+          <td class="num">${totalRecords > 0 ? formatLoans(Math.round(totalBytes / totalRecords), "0") : "0"}</td>
+          <td class="num">${formatBytesHuman(totalBytes)}</td>
+          <td class="num">100.0%</td>
+          <td style="font-weight:600;font-size:11px;">Free Tier: 500 MB</td>
+        </tr>`;
+
+      if (noteEl) {
+        const t = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+        noteEl.textContent = `Updated at ${t} • Live estimate from loaded Cloud data`;
+      }
+    }
+
     function renderBackupView() {
+      renderStorageMonitor3Tier();
       const stats = [
         { label: "Channels", val: orgData.channels.length },
         { label: "Users", val: users.length },
