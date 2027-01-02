@@ -1630,7 +1630,6 @@
             </div>
           </div>
 
-          <div class="backup-stats-grid" id="backupStatsGrid"></div>
           <div class="backup-grid">
             <div class="backup-panel">
               <h4>1. Backup Data to Laptop</h4>
@@ -4262,22 +4261,6 @@
 
     function renderBackupView() {
       renderStorageMonitor3Tier();
-      const stats = [
-        { label: "Channels", val: orgData.channels.length },
-        { label: "Users", val: users.length },
-        { label: "Daily Sales (M)", val: dailySalesDetails.length },
-        { label: "Rolled-up Daily", val: dailyRolledUpByDay.length },
-        { label: "Compressed (M-1)", val: compressedM1Daily.length },
-        { label: "Compressed (M-2)", val: compressedM2Monthly.length },
-        { label: "Customer Vault", val: customerVault.length },
-        { label: "Xsell Records", val: crossSellRecords.length }
-      ];
-      document.getElementById("backupStatsGrid").innerHTML = stats.map(s => `
-        <div class="backup-stat-card">
-          <div class="backup-stat-label">${s.label}</div>
-          <div class="backup-stat-val">${formatLoans(s.val, "0")}</div>
-        </div>
-      `).join("");
     }
 
     function downloadFullBackupJson() {
